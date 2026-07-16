@@ -149,6 +149,8 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -156,6 +158,12 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# ax-company runtime logs
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
 
 # Spyder project settings
 .spyderproject

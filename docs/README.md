@@ -1,0 +1,46 @@
+# Documentation Map
+
+Use this map to load the smallest context needed for a task. Do not read every document by default.
+
+## Start Here
+
+1. `../README.md`
+   - Project purpose, architecture summary, and manual setup sequence.
+2. `../AGENTS.md`
+   - Current agent rules, security constraints, and repository conventions.
+3. `architecture.md`
+   - Organization, data flow, escalation, and runtime boundaries.
+4. `status.md`
+   - Most recent completed work and exact verification evidence.
+5. `baseline.md`
+   - Durable logbook, cron, deployment, and verification contracts.
+
+Read `lesson-learned.md` only when a failure repeats or historical debugging context is needed.
+
+## Active Documents
+
+| File | Use When |
+|---|---|
+| `architecture.md` | Changing team responsibilities, escalation, logging flow, or deployment boundaries |
+| `architecture.ko.md` | Reviewing the architecture in Korean |
+| `baseline.md` | Changing runtime contracts or verification gates |
+| `status.md` | Checking the latest completed slice and evidence |
+| `lesson-learned.md` | Investigating a repeated or environment-specific failure |
+
+## Source-of-truth Order
+
+When documentation conflicts, prefer:
+
+1. Source code and executable tests
+2. Active contracts in `baseline.md`
+3. The latest verified state in `status.md`
+4. Historical entries in `lesson-learned.md`
+
+## Maintenance Rules
+
+- Keep English as the source language for persistent repository documents.
+- Maintain Korean only in `../AGENTS.ko.md` and `architecture.ko.md`.
+- Keep durable behavior in `baseline.md`, not only in status history.
+- Add only real, reproducible failures to `lesson-learned.md`.
+- Keep newest status entries at the top and preserve older entries for traceability.
+- Prefer short documents and targeted reading over broad context loading.
