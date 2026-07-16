@@ -2,7 +2,7 @@
 
 ## Organization and Responsibilities
 
-The owner is a human who receives scheduled reports and approval requests through Slack DM. The Chief of Staff is the main Hermes orchestrator and aggregates the shared logs of the AX Education Team and Audit Team every eight hours. The AX Education Team handles research verification, quality review of human-authored curriculum, and learner Q&A. The Audit Team independently checks log completeness, vulnerabilities and permissions, and silent failures.
+The owner is a human who receives scheduled reports and approval requests through Slack DM. The Chief of Staff runs in an isolated OpenClaw gateway and aggregates the shared logs of the AX Education Team and Audit Team every eight hours. The AX Education Team handles research verification, curriculum quality review, learner Q&A, and approved curriculum synchronization with Notion. The Audit Team independently checks log completeness, vulnerabilities and permissions, and silent failures.
 
 The Rookie is an optional isolated observer. It does not access repository code or internal `logs/`. It creates questions from approved curriculum material and sends them to the AX Education Team Q&A surface.
 
@@ -18,7 +18,7 @@ Team work -> SQLite log + JSONL mirror -> Audit Team review
                      Owner (human)
 ```
 
-Hermes subagents do not communicate directly. Every task is first written with the shared schema, and the Audit Team compares the record with the actual outcome. Scheduled work runs through a wrapper that records start and completion so that missing self-reports can be detected.
+The gateways do not use direct agent-to-agent messaging. Every task is first written with the shared schema, and the Audit Team compares the record with the actual outcome. Scheduled work runs through a wrapper that records start and completion so that missing self-reports can be detected.
 
 ## Escalation Path
 
@@ -26,7 +26,13 @@ A team may retry the same task at most twice within a safe scope. If the task st
 
 ## Runtime and Deployment Boundary
 
-The Hermes runtime is installed separately in an instance-specific `HERMES_HOME` on the server. It is not part of this repository. `infra/deploy.sh` copies `agents/` content and `infra/homes/` templates to `~/hermes-homes/<name>/` by default and requests a gateway restart when the Hermes CLI is available. Model identifiers, gateway values, and tokens are configured only in the deployment environment.
+OpenClaw is installed separately and is not part of this repository. Chief of Staff, AX Education, and Audit each use an isolated state directory, workspace, gateway port, Slack app, and OpenAI OAuth login. The optional Rookie uses a fourth isolated instance. `infra/deploy.sh` copies repository-owned workspace files and configuration templates to `~/openclaw-workspaces/<name>/` and `~/openclaw-homes/<name>/`. It never installs OpenClaw or performs OAuth.
+
+All active gateways run on one server and write to the same company logbook. OpenAI OAuth credentials remain inside each state directory and are never deployed from the repository.
+
+## Curriculum and Notion
+
+Only `curriculum/**/*.md` participates in Notion synchronization. The tracked mapping contains local paths and Notion page IDs; ignored runtime state stores the last synchronized hashes. A preview classifies each page as unchanged, Git-only, Notion-only, or conflicting. Writes require `--apply`, and conflicts stop without changing either side. Only AX Education receives the Notion credential. Rookie and Audit do not receive it.
 
 ## Documentation Language Policy
 

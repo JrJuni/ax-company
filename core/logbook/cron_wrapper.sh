@@ -33,7 +33,7 @@ log(
     skill=os.environ["AX_CRON_SKILL"],
     task_id=os.environ["AX_CRON_TASK_ID"],
     action=os.environ["AX_CRON_ACTION"],
-    input_digest="cron_started:" + os.environ["AX_CRON_STARTED_AT"],
+    input_digest="scheduled_started:" + os.environ["AX_CRON_STARTED_AT"],
     output_digest=os.environ["AX_CRON_OUTPUT_DIGEST"],
     status=os.environ["AX_CRON_STATUS"],
     error=os.environ["AX_CRON_ERROR"] or None,
@@ -43,8 +43,8 @@ log(
 PY
 }
 
-write_log success "cron_started" || {
-  echo "failed to record cron start" >&2
+write_log success "scheduled_started" || {
+  echo "failed to record scheduled-task start" >&2
   exit 70
 }
 
@@ -52,9 +52,9 @@ write_log success "cron_started" || {
 exit_code=$?
 
 if [[ $exit_code -eq 0 ]]; then
-  write_log success "cron_finished:exit=0" || exit 70
+  write_log success "scheduled_finished:exit=0" || exit 70
 else
-  write_log fail "cron_finished:exit=$exit_code" "wrapped command failed" || exit 70
+  write_log fail "scheduled_finished:exit=$exit_code" "wrapped command failed" || exit 70
 fi
 
 exit "$exit_code"

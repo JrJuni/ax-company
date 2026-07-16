@@ -164,6 +164,7 @@ venv.bak/
 *.sqlite
 *.sqlite3
 *.jsonl
+logs/notion-sync-state.json
 
 # Spyder project settings
 .spyderproject

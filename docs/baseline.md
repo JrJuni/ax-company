@@ -4,10 +4,11 @@ This document records durable runtime contracts and the minimum verification gat
 
 ## Runtime Boundary
 
-- Hermes Agent is installed outside this repository in an instance-specific `HERMES_HOME`.
+- OpenClaw is installed outside this repository. Each active agent uses an isolated state directory, workspace, gateway port, Slack app, and OpenAI OAuth login.
 - This repository contains personas, skills, prompts, configuration templates, curriculum outlines, deployment helpers, and the shared logbook.
 - Runtime Python code uses only the standard library.
 - Secrets exist only in an uncommitted `.env` file and must not appear in logs, prompts, tests, or committed configuration.
+- OpenAI OAuth credentials remain in OpenClaw state directories and are never deployed from this repository.
 
 ## Logbook Contract
 
@@ -34,12 +35,22 @@ Public functions:
 
 ## Deployment Contract
 
-- `infra/deploy.sh` targets `HERMES_HOMES_ROOT` or `~/hermes-homes`.
-- It deploys `chief-of-staff`, `ax-edu`, and `audit` homes. The Rookie remains optional and isolated.
+- `infra/deploy.sh` targets `OPENCLAW_HOMES_ROOT` and `OPENCLAW_WORKSPACES_ROOT`, with defaults under the user's home directory.
+- It deploys isolated `chief-of-staff`, `ax-edu`, and `audit` gateways. `--include-rookie` adds the optional isolated Rookie.
 - Deployment stops when a configuration template still contains `<PLACEHOLDER>`.
-- Agent files are copied into the target home and the resolved template becomes `config.yaml`.
-- Gateway restart is requested only when the Hermes CLI is available.
-- Verification must not install or start Hermes, create a Slack app, or make external network calls.
+- Repository-owned agent files are copied into the target workspace. Runtime state and OAuth credentials are not overwritten.
+- Each template becomes the instance's `openclaw.json`, is validated, and its gateway is restarted.
+- `--no-restart` supports the first sync before manual OAuth; a later normal deployment restarts the gateway.
+- Deployment requires an existing OpenClaw CLI. It does not install OpenClaw, perform OAuth, create Slack apps, or configure Notion.
+
+## Notion Synchronization Contract
+
+- Only `curriculum/**/*.md` is synchronized.
+- `curriculum/notion-map.json` tracks local paths and Notion page IDs. Ignored runtime state tracks the last local and remote SHA-256 hashes.
+- `status`, `bootstrap --from git`, and `sync` are preview-only unless `--apply` is present.
+- Git-only changes push, Notion-only changes pull, and concurrent changes stop as conflicts without writes.
+- Missing local files and unmapped pages stop normal synchronization. Remote page deletion is never automatic.
+- The adapter invokes the official `ntn pages get/create/edit` commands and contains no custom Markdown converter.
 
 ## Current Verification Gate
 
@@ -52,10 +63,10 @@ bash -n core/logbook/cron_wrapper.sh
 git diff --check
 ```
 
-Current baseline on 2026-07-16:
+Current baseline on 2026-07-17:
 
 ```text
-pytest: 4 passed
+pytest: 16 passed
 deploy.sh syntax: passed
 cron_wrapper.sh syntax: passed
 local Markdown links: passed
@@ -64,6 +75,6 @@ non-ASCII content: AGENTS.ko.md and docs/architecture.ko.md only
 
 ## Privacy and Scope
 
-- Verification is local and read-only with respect to Hermes, Slack, and external services.
+- Verification is local and read-only with respect to OpenClaw, Slack, Notion, and external services.
 - Tests may write only temporary files and ignored caches.
 - Never print or mirror real API keys, Slack tokens, credentials, or sensitive task input.

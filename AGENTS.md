@@ -18,6 +18,7 @@
 ## Secrets
 
 - Store API keys, Slack tokens, and credentials only in `.env`. Never commit them.
+- OpenAI OAuth credentials belong only in each OpenClaw state directory. Never copy them into this repository or `.env`.
 - Never include raw secrets in logs, prompts, or error messages.
 - Committable configuration must contain only environment variable names or `<PLACEHOLDER>` values.
 
@@ -52,6 +53,7 @@
 5. Stop for human review. Do not begin the next slice until the owner approves it.
 
 - Do not commit, push, open a pull request, deploy, or perform another external write unless the owner explicitly requests it.
+- Preview every Notion synchronization first. Only an explicit `--apply` may write repository curriculum files or Notion pages.
 - Address review feedback within the same slice and repeat its verification before requesting approval again.
 
 ## Language Policy

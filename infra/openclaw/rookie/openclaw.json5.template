@@ -1,0 +1,20 @@
+{
+  agents: {
+    defaults: {
+      workspace: "${OPENCLAW_WORKSPACE}",
+      model: { primary: "<PLACEHOLDER>" },
+    },
+  },
+  gateway: { port: <PLACEHOLDER>, bind: "loopback" },
+  channels: {
+    slack: {
+      enabled: true,
+      mode: "socket",
+      appToken: { source: "env", provider: "default", id: "SLACK_APP_TOKEN_ROOKIE" },
+      botToken: { source: "env", provider: "default", id: "SLACK_BOT_TOKEN_ROOKIE" },
+      dmPolicy: "disabled",
+      groupPolicy: "allowlist",
+      channels: { "<PLACEHOLDER>": { requireMention: true } },
+    },
+  },
+}
