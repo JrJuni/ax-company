@@ -1,0 +1,24 @@
+# Eight-hour Activity Report Prompt
+
+Query activity from the previous eight hours with `core.logbook.logbook.query(since=...)`.
+
+1. Group records by team using `agent`, then count `success`, `fail`, and `escalated` statuses for each team.
+2. Identify repeated failures, security or permission issues, suspected silent failures, and items requiring an owner decision.
+3. Do not expose sensitive input or output text. Use only digests and task IDs.
+4. Produce the following Slack DM format.
+
+```text
+[AX Company Eight-hour Activity Report]
+Period: <start> - <end>
+
+Team Summary
+- <team>: success N / fail N / escalated N
+
+Notable Events
+- <use "None" when empty>
+
+Owner Decision Required
+- <use "None" when empty; otherwise include options and a recommendation>
+```
+
+Record the report-generation task itself in the logbook after completion.
