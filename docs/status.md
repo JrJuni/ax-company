@@ -24,7 +24,7 @@ Verification:
 
 Unverified or deferred:
 
-- The shared `origin/develop` integration branch and the documented GitHub protections remain a target model; publishing a working branch does not activate them.
+- The shared `origin/develop` integration branch now exists, but the documented GitHub protections remain a target model.
 - No ruleset, required review, status check, `CODEOWNERS`, deployment, or pull request was created by this slice.
 
 ## Previous Update - 2026-07-17
