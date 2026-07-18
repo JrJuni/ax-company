@@ -4,6 +4,33 @@ This file records the latest completed slices and their verification evidence. R
 
 ## Latest Update - 2026-07-19
 
+### Thin observability plugin module
+
+Completed:
+
+- Added a dependency-free OpenClaw hook plugin module for `message_received`, `agent_end`, and `message_sent` events.
+- Added a separate versioned SQLite telemetry schema without changing `core.logbook` or its terminal-task contract.
+- Protected content, session, message, and error values with shared-key HMAC-SHA256 and retained only opaque runtime and coordination identifiers.
+- Added short-lock WAL writes, lazy database initialization, owner-only file handling, sanitized per-gateway fallback, and fail-open hook behavior.
+- Added exact run correlation where OpenClaw provides `runId`, message-digest correlation across gateways, and session-digest fallback without inventing outbound run IDs.
+
+Verification:
+
+- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 11 passed on local Node v24.12.0.
+- JavaScript syntax and plugin JSON parsing -> passed.
+- `python -m pytest core/tests -q` -> 39 passed.
+- Git-blob Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
+- English-source ASCII scan and `git diff --check` -> passed.
+
+Unverified or deferred:
+
+- The local Node v24.12.0 is below the plugin's supported Node v24.15.0 minimum, so the unit results do not prove supported-runtime compatibility.
+- OpenClaw is not installed locally; manifest loading, hook registration through the real SDK, and `plugins inspect --runtime` remain unverified.
+- POSIX `0600` enforcement is implemented but cannot be proven from the Windows filesystem mode bits used by the local tests.
+- No gateway template, deployment script, runtime database, Slack message, or gateway process was changed or started.
+
+## Previous Update - 2026-07-19
+
 ### Coordination contracts
 
 Completed:
