@@ -2,7 +2,32 @@
 
 This file records the latest completed slices and their verification evidence. Read the newest entry first. Older entries are retained for traceability and should be searched by date, topic, or file path instead of loaded wholesale.
 
-## Latest Update - 2026-07-17
+## Latest Update - 2026-07-18
+
+### AI-assisted branch and review guide
+
+Completed:
+
+- Added an advisory target workflow that isolates AI drafts on `feature/ai-generated/...` branches and transfers only accepted commits to separately based `feature/refined/...` branches.
+- Defined `main`, `develop`, refined-to-develop squash merges, develop-to-main release merge commits, and the reviewed hotfix exception.
+- Documented human accountability, AI provenance fields, required verification evidence, history handling, secret checks, and rollback records for refined pull requests.
+- Added a future enforcement checklist for branch rulesets, pull request requirements, human approval, required status checks, stale approval handling, conversation resolution, force-push blocking, and optional `CODEOWNERS`.
+- Based the recommendations on official Git workflow and GitHub documentation for protected branches, AI agent use, rulesets, and code owners.
+
+Verification:
+
+- Branch-role and promotion-path consistency review -> passed.
+- Local Markdown link audit -> passed.
+- ASCII scan of changed English source files -> passed.
+- `git diff --check` -> passed.
+- `git status --short` -> only the new guide, documentation map, and status record changed before required task logging.
+
+Unverified or deferred:
+
+- The shared `origin/develop` integration branch and the documented GitHub protections remain a target model; publishing a working branch does not activate them.
+- No ruleset, required review, status check, `CODEOWNERS`, deployment, or pull request was created by this slice.
+
+## Previous Update - 2026-07-17
 
 ### OpenClaw runtime and Notion curriculum synchronization
 
@@ -26,7 +51,7 @@ Unverified or deferred:
 - Each Slack app, OpenAI OAuth login, and the Notion internal connection require manual setup.
 - First Notion bootstrap remains preview-only until the owner explicitly applies it.
 
-## Previous Update - 2026-07-16
+## Earlier Update - 2026-07-16
 
 ### English-first documentation and human review workflow
 
