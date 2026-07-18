@@ -43,7 +43,7 @@ Public functions:
 
 ## Coordination Contract
 
-`core.coordination` provides side-effect-free typed boundaries for future company-agent coordination. It does not send Slack messages, persist case state, write the runtime logbook, or activate agent-to-agent transport.
+`core.coordination` provides typed boundaries and an explicit SQLite Registry for future company-agent coordination. It does not send Slack messages, write the runtime logbook, or activate agent-to-agent transport. No current gateway opens or depends on the Registry.
 
 - `ActorIdentity` combines a stable actor ID with one generic `ActorRole`.
 - `is_authorized(sender, authority, recipient)` applies a fixed deny-by-default role, authority, and recipient matrix.
@@ -52,7 +52,15 @@ Public functions:
 - Contract objects are immutable and expose `to_dict()` values containing only serialization-safe primitives.
 - Structurally invalid envelopes raise `ContractError`; disallowed routes raise `AuthorizationError`.
 - External users have no direct authority at the internal coordination boundary. A separately isolated external surface may only request work or escalate to Chief of Staff and receive relayed results.
-- Exact Registry persistence, Slack transport, and runtime activation remain outside this contract.
+- `CoordinationRegistry(db_path)` requires an explicit persistent filesystem path and never selects a database from environment state.
+- Callers provide deterministic case and task IDs. The Registry stores assignment, timezone-aware deadlines, opaque correlation targets, and unique deduplication keys without storing Slack message content.
+- Cases use the controlled path from `received` through triage, agent or owner waiting, evaluation, delivery, and a terminal outcome. Tasks use controlled create, dispatch, running, outcome, timeout, and cancellation states.
+- `assign_case()` and `assign_task()` update non-terminal ownership. ID, correlation, and deduplication lookups return the current record.
+- `transition_case()` and `transition_task()` reject disallowed transitions, timestamps that move backward, and timeout before a stored deadline. Records without a deadline cannot time out.
+- `retry_task()` is the only path from a failed task back to `dispatched` and permits at most two retries.
+- SQLite schema version 1 uses foreign keys, unique ID/correlation/deduplication constraints, a five-second busy timeout, and immediate write transactions for state changes.
+- Registry records are ongoing operational state and remain separate from terminal `core.logbook` audit records.
+- Slack transport, automatic timeout scheduling, runtime database deployment, and gateway activation remain outside this contract.
 
 ## Scheduled-task Contract
 
@@ -102,10 +110,10 @@ bash -n core/logbook/cron_wrapper.sh
 git diff --check
 ```
 
-Current baseline on 2026-07-17:
+Current baseline on 2026-07-19:
 
 ```text
-pytest: 16 passed
+pytest: 60 passed
 deploy.sh syntax: passed
 cron_wrapper.sh syntax: passed
 local Markdown links: passed

@@ -4,6 +4,27 @@ This file records the latest completed slices and their verification evidence. R
 
 ## Latest Update - 2026-07-19
 
+### Coordination Registry and correlation
+
+Completed:
+
+- Added an explicit SQLite Registry for ongoing case and task state without changing the terminal runtime Logbook contract.
+- Added deterministic caller-provided IDs, actor assignment, controlled case and task transitions, owner-waiting state, final delivery state, and parent-task references.
+- Added unique opaque correlation targets and deduplication keys with lookup APIs; no Slack message content is stored.
+- Added timezone-aware deadlines, due-time enforcement, backward-time rejection, and an explicit maximum of two failed-task retries.
+- Added schema version protection, foreign keys, transactional state updates, and shared-database access from separate Registry instances.
+- Kept Slack transport, automatic timeout scheduling, gateway wiring, runtime database creation, and agent dispatch out of scope.
+
+Verification:
+
+- `python -m pytest core/tests/test_coordination_registry.py -q` -> 21 passed.
+- `python -m pytest core/tests/ -q` -> 60 passed.
+- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 11 passed on local Node v24.12.0, with the previously documented supported-runtime limitation unchanged.
+- Git-blob Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
+- Changed English-source ASCII scan, trailing-whitespace scan, and `git diff --check` -> passed.
+
+## Previous Update - 2026-07-19
+
 ### Thin observability plugin module
 
 Completed:

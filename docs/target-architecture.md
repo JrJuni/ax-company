@@ -56,7 +56,7 @@ The current gateways do not use direct agent-to-agent messaging. That active res
 Each phase below requires its own Change Slice Contract and human review. A phase may be divided further when it crosses module responsibilities.
 
 1. Coordination contracts: Implemented as side-effect-free actor identity, deny-by-default authority policy, and command/result envelopes without activating transport.
-2. Registry and correlation: Implement deterministic case and task state, retry and timeout behavior, deduplication, and Slack correlation.
+2. Registry and correlation: Implemented as an explicit SQLite module with deterministic caller-provided IDs, assignment, controlled state transitions, two-retry enforcement, deadline-checked timeout transitions, opaque correlation lookup, and deduplication. Runtime activation and automatic timeout scheduling remain deferred.
 3. Thin Chief of Staff: Add the allowlisted owner surface, one AX dispatch type, task tracking, owner escalation, evidence-only reporting, and terminal logging.
 4. AX vertical slice: Receive the single structured command type and return a structured, evidence-bearing result.
 5. Audit: Detect command/result mismatches, missing terminal records, silent failures, permission violations, and repeated failures.
@@ -70,7 +70,7 @@ Front Desk is a future actor in the target responsibility model, but this decisi
 
 The target direction is settled, but the following technical choices require evidence from the relevant slice:
 
-- Registry storage, schema, transaction behavior, and migration path.
+- Registry runtime database placement, activation, automatic timeout scheduling, and any migration beyond schema version 1.
 - Transport encoding and sender authentication for the implemented in-process command/result contracts.
 - A narrow deployed interface through which agent workspaces access `core.logbook`.
 - Slack app scopes, channel IDs, bot sender policy, loop budget, and delivery retry behavior.
