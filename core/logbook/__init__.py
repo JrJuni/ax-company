@@ -1,4 +1,4 @@
-"""Shared activity logbook for ax-company agents."""
+"""Runtime task input, output, and outcome audit log for company agents."""
 
 from .logbook import log, query
 

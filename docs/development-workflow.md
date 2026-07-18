@@ -12,6 +12,12 @@ This document is a recommended workflow, not an enforced repository rule. It des
 - Make the pull request author accountable for correctness, security, licensing, and rollback readiness.
 - Align each branch pair and pull request with one function or one cohesive module under the repository Change Slice Contract.
 
+## Development Evidence and the Runtime Logbook
+
+Git history, pull-request records, review conversations, and test results are the provenance system for repository development. AI-assisted source edits, documentation changes, local commands, tests, reviews, commits, and pull requests performed in a source worktree are not written to `core.logbook`.
+
+`core.logbook` has a separate purpose: it audits the input boundary, output boundary, and outcome of logical tasks performed by deployed or operator-invoked company agent runtimes. Development work enters that logbook only when it is itself executed as an explicitly assigned runtime-agent task; the runtime records the task once, not every development step. Tests of the logbook must use an explicit temporary database or fixture.
+
 ## Branch Roles
 
 | Branch | Role | Accepted Changes |

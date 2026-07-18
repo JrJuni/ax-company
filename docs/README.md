@@ -13,9 +13,9 @@ Use this map to load the smallest context needed for a task. Do not read every d
 4. `status.md`
    - Most recent completed work and exact verification evidence.
 5. `baseline.md`
-   - Durable logbook, cron, deployment, and verification contracts.
+   - Durable runtime logbook scope, cron, deployment, and verification contracts.
 6. `development-workflow.md`
-   - Recommended branch, review, provenance, and promotion workflow for AI-assisted changes.
+   - Recommended branch, review, development provenance, and promotion workflow for AI-assisted changes.
 
 Read `lesson-learned.md` only when a failure repeats or historical debugging context is needed.
 
@@ -25,8 +25,8 @@ Read `lesson-learned.md` only when a failure repeats or historical debugging con
 |---|---|
 | `architecture.md` | Changing team responsibilities, escalation, logging flow, or deployment boundaries |
 | `architecture.ko.md` | Reviewing the architecture in Korean |
-| `baseline.md` | Changing runtime contracts or verification gates |
-| `development-workflow.md` | Planning or reviewing branches, provenance, and human verification for AI-assisted development |
+| `baseline.md` | Changing runtime contracts, logbook scope, or verification gates |
+| `development-workflow.md` | Planning or reviewing branches, development provenance, and human verification for AI-assisted development |
 | `status.md` | Checking the latest completed slice and evidence |
 | `lesson-learned.md` | Investigating a repeated or environment-specific failure |
 
