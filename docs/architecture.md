@@ -38,6 +38,12 @@ Git is the source of truth for `curriculum/**/*.md`. The default publication pat
 
 `core.notion_sync` is a deferred optional, execution-context-neutral adapter for a future unattended or scheduled requirement. It does not designate itself as runtime work and never writes `core.logbook`. When a designated AX Education runtime invokes it, that runtime caller records the logical task outcome; scheduled invocations run through `core/logbook/cron_wrapper.sh`. Supervised manual use relies on Git and Notion history. The adapter's tracked mapping contains local paths and Notion page IDs, ignored state stores the last synchronized hashes, and a preview classifies each page as unchanged, Git-only, Notion-only, or conflicting. Conflicts stop without changing either side. Optional automation credentials may be provided only to the invoking environment; Chief of Staff, Rookie, and Audit do not receive them.
 
+## Target Orchestration Direction
+
+The approved future direction separates Chief of Staff internal orchestration from a lower-priority external Front Desk and introduces a deterministic case and task registry. See [target-architecture.md](target-architecture.md) for the target responsibilities, trust boundaries, and implementation order.
+
+That target is not active runtime behavior. In particular, the current prohibition on direct gateway-to-gateway agent messaging remains in force until a separately approved Slack transport and authority slice is implemented and verified.
+
 ## Documentation Language Policy
 
 English is the source language for all repository documentation and runtime instructions. The only maintained Korean companions are `AGENTS.ko.md` and `docs/architecture.ko.md`. When an English source changes meaning, update its Korean companion in the same change.

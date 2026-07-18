@@ -41,6 +41,19 @@ Public functions:
 - Invalid statuses raise `ValueError` before a record is written.
 - Digest fields contain summaries or hashes, not raw runtime input or output.
 
+## Coordination Contract
+
+`core.coordination` provides side-effect-free typed boundaries for future company-agent coordination. It does not send Slack messages, persist case state, write the runtime logbook, or activate agent-to-agent transport.
+
+- `ActorIdentity` combines a stable actor ID with one generic `ActorRole`.
+- `is_authorized(sender, authority, recipient)` applies a fixed deny-by-default role, authority, and recipient matrix.
+- `CommandEnvelope` carries case and task IDs, sender, recipient, action, authority, reply expectation, correlation target, and an optional safe payload reference.
+- `ResultEnvelope` carries the corresponding result authority and task outcome separately from transport delivery state.
+- Contract objects are immutable and expose `to_dict()` values containing only serialization-safe primitives.
+- Structurally invalid envelopes raise `ContractError`; disallowed routes raise `AuthorizationError`.
+- External users have no direct authority at the internal coordination boundary. A separately isolated external surface may only request work or escalate to Chief of Staff and receive relayed results.
+- Exact Registry persistence, Slack transport, and runtime activation remain outside this contract.
+
 ## Scheduled-task Contract
 
 - Scheduled commands run through `core/logbook/cron_wrapper.sh`.
