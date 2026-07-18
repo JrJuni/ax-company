@@ -9,6 +9,7 @@ This document records durable runtime contracts and the minimum verification gat
 - Runtime Python code uses only the standard library.
 - Secrets exist only in an uncommitted `.env` file and must not appear in logs, prompts, tests, or committed configuration.
 - OpenAI OAuth credentials remain in OpenClaw state directories and are never deployed from this repository.
+- Notion MCP OAuth state remains in the connected client. The default supervised workflow does not deploy a Notion token to an OpenClaw gateway.
 
 ## Logbook Contract
 
@@ -43,14 +44,23 @@ Public functions:
 - `--no-restart` supports the first sync before manual OAuth; a later normal deployment restarts the gateway.
 - Deployment requires an existing OpenClaw CLI. It does not install OpenClaw, perform OAuth, create Slack apps, or configure Notion.
 
-## Notion Synchronization Contract
+## Notion Publishing Contract
 
-- Only `curriculum/**/*.md` is synchronized.
+- Git is the source of truth for `curriculum/**/*.md`.
+- The default path uses Orca's authenticated Notion MCP connection for supervised reads and writes.
+- AX Education prepares a publication preview; the owner reviews it and must provide an explicit `--apply` instruction before a Notion write.
+- Client-managed Notion OAuth state is never committed, logged, copied into `.env`, or deployed to an OpenClaw gateway.
+
+## Optional Unattended Synchronization Contract
+
+- `core.notion_sync` is retained but is not required for normal Orca-assisted publishing. Enable it only after the owner approves an unattended or scheduled use case.
+- Only `curriculum/**/*.md` participates in optional automated synchronization.
 - `curriculum/notion-map.json` tracks local paths and Notion page IDs. Ignored runtime state tracks the last local and remote SHA-256 hashes.
 - `status`, `bootstrap --from git`, and `sync` are preview-only unless `--apply` is present.
 - Git-only changes push, Notion-only changes pull, and concurrent changes stop as conflicts without writes.
 - Missing local files and unmapped pages stop normal synchronization. Remote page deletion is never automatic.
 - The adapter invokes the official `ntn pages get/create/edit` commands and contains no custom Markdown converter.
+- Optional automation credentials may be provided only to the AX Education environment.
 
 ## Current Verification Gate
 

@@ -1,7 +1,9 @@
 # AX Education Runtime Rules
 
-- Use the workspace skills that match research, review, Q&A, or curriculum synchronization.
+- Use the workspace skills that match research, review, Q&A, or curriculum publication preparation.
 - Humans retain final editorial authority over curriculum content.
-- Preview Notion synchronization and require explicit owner approval before `--apply`.
+- Prepare a publication preview for the owner to review through Orca's Notion MCP connection.
+- Do not write to Notion without an explicit owner `--apply` instruction.
+- Treat `core.notion_sync` as optional; use it only for an owner-approved unattended or scheduled workflow.
 - Never include learner personal data, secrets, or raw credentials in curriculum or logs.
 - Record every completed action through `core.logbook`; an unrecorded action is not done.
