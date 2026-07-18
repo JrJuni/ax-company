@@ -22,6 +22,20 @@ The gateways do not use direct agent-to-agent messaging. Each completed logical 
 
 A designated company-agent runtime is an operational service, gateway, worker, or scheduled-job environment provisioned for a company-defined agent identity. This boundary is independent of the implementation framework. Identities with shared-logbook access use the company runtime logbook; Rookie uses an isolated logging surface. Repository development is a separate evidence domain: Codex, Orca, GitHub coding agents, CI, and local development tools use Git, pull-request history, and verification results, not runtime logging. Logbook tests use temporary databases and do not write to the company runtime database.
 
+## Evidence Planes and Activation State
+
+Three evidence planes have distinct responsibilities. A record in one plane must not be treated as proof of a fact owned by another.
+
+| Plane | Repository state | Current runtime state | Primary question |
+|---|---|---|---|
+| Runtime Logbook | Implemented and locally tested | Required by runtime rules, but a callable gateway interface and live writes have not been operationally verified | What logical task ended, with what safe input/output digest and outcome? |
+| Coordination Registry | Implemented and locally tested | Not opened, configured, or called by any gateway | What case or task is in progress, assigned, waiting, retried, timed out, delivered, or closed? |
+| Thin gateway telemetry | Plugin implemented and locally tested | Not loaded by templates, copied by deployment, or inspected in a live OpenClaw runtime | Did a gateway observe input, end a run, or report an outbound delivery attempt? |
+
+The Registry stores ongoing state and the Logbook stores a terminal logical-task record. Thin telemetry is fail-open lifecycle evidence and cannot establish logical success, owner acknowledgement, or final case closure. It stores only digests and opaque identifiers for sensitive correlation values. `case_id` and `task_id` remain absent from telemetry until a future validated transport propagates coordination metadata.
+
+The current repository deployment helper copies agent workspaces and OpenClaw configuration. It does not provision a callable Logbook adapter, Registry database, telemetry plugin, telemetry secret, retention job, query API, or dashboard. Therefore code presence and local tests must not be reported as live observability.
+
 ## Escalation Path
 
 A team may retry the same task at most twice within a safe scope. If the task still fails, the team reports the task ID, attempted actions, error, and required help to the Chief of Staff. The Chief of Staff tries to resolve the issue from existing knowledge and logs. Only decisions involving budget, policy, external commitments, expanded authority, or otherwise unresolved human judgment are sent to the owner with options and a recommendation.
@@ -30,7 +44,7 @@ A team may retry the same task at most twice within a safe scope. If the task st
 
 OpenClaw is installed separately and is not part of this repository. Chief of Staff, AX Education, and Audit each use an isolated state directory, workspace, gateway port, Slack app, and OpenAI OAuth login. The optional Rookie uses a fourth isolated instance. `infra/deploy.sh` copies repository-owned workspace files and configuration templates to `~/openclaw-workspaces/<name>/` and `~/openclaw-homes/<name>/`. It never installs OpenClaw or performs OAuth.
 
-OpenClaw is the current runtime implementation, not part of the logbook scope definition. A future Hermes, LangChain, or custom implementation follows the same designated-runtime contract. All active gateways run on one server and write to the same company logbook. OpenAI OAuth credentials remain inside each state directory and are never deployed from the repository.
+OpenClaw is the selected runtime implementation, not part of the Logbook scope definition. A future Hermes, LangChain, or custom implementation follows the same designated-runtime contract. The configured topology places isolated gateways on one server and intends shared-logbook access for approved identities, but repository verification has not proven live gateway Logbook writes. OpenAI OAuth credentials remain inside each state directory and are never deployed from the repository.
 
 ## Curriculum and Notion
 
@@ -40,9 +54,11 @@ Git is the source of truth for `curriculum/**/*.md`. The default publication pat
 
 ## Target Orchestration Direction
 
-The approved future direction separates Chief of Staff internal orchestration from a lower-priority external Front Desk and introduces a deterministic case and task registry. See [target-architecture.md](target-architecture.md) for the target responsibilities, trust boundaries, and implementation order.
+The approved future direction separates Chief of Staff internal orchestration from a lower-priority external Front Desk and activates the implemented coordination contracts, deterministic case/task Registry, and thin telemetry as separate evidence planes. See [target-architecture.md](target-architecture.md) for the target responsibilities, end-to-end correlation model, trust boundaries, and implementation order.
 
-That target is not active runtime behavior. In particular, the current prohibition on direct gateway-to-gateway agent messaging remains in force until a separately approved Slack transport and authority slice is implemented and verified.
+The target trace carries one `case_id` and the relevant `task_id` values from the owner request through dispatch, structured agent results, Chief of Staff evaluation, and final owner delivery. The final owner-facing return includes the case ID, terminal outcome, concise approved result or safe reference, evidence summary, limitations, and any decision still required. Task success is not the same as final delivery or owner acknowledgement.
+
+That target is not active runtime behavior. In particular, the current prohibition on direct gateway-to-gateway agent messaging remains in force until separately approved transport, authority, correlation, and verification slices are implemented together. The implemented Registry and plugin do not weaken that prohibition.
 
 ## Documentation Language Policy
 

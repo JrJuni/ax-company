@@ -1,27 +1,30 @@
 # ax-company
 
-This repository is the source of truth for a virtual company that helps organizations adopt AI transformation (AX) and digital transformation (DX) through isolated OpenClaw gateways. It does not contain the OpenClaw runtime. It contains agent workspaces, skills, configuration templates, curriculum outlines, an optional unattended Notion synchronization adapter, and shared logging rules.
+This repository is the source of truth for a virtual company that helps organizations adopt AI transformation (AX) and digital transformation (DX) through isolated OpenClaw gateways. It does not contain the OpenClaw runtime. It contains agent workspaces, skills, configuration templates, curriculum outlines, shared logging rules, an optional unattended Notion synchronization adapter, and implemented but inactive coordination and gateway-observability modules.
 
 ## Architecture Summary
 
 - Owner (human): Receives scheduled reports and approves matters that AI cannot decide.
 - Chief of Staff (`chief-of-staff`): Produces eight-hour activity reports, resolves blocked work, and handles final escalation.
 - AX Education Team (`ax-edu`): Verifies research, reviews curriculum quality, and answers learner questions.
-- Audit Team (`audit`): Audits agent-to-agent logs, vulnerabilities and permissions, and silent failures.
+- Audit Team (`audit`): Audits runtime task records, vulnerabilities and permissions, and silent failures.
 - Rookie (`rookie`, optional): Acts as an isolated observer that evaluates curriculum quality through onboarding Q&A without reading code or internal logs.
 
 Each company-defined agent identity with shared-logbook access records one terminal entry per completed logical task while operating in a designated company-agent runtime. The optional Rookie follows the same boundary through an isolated logging surface. Records trace safe input and output digests and outcomes, not raw transcripts, reasoning, commands, or development-stage work. The logging boundary is independent of the agent framework. Instead of direct communication between agents, the system uses a runtime task-to-audit model in which records are checked against actual outcomes.
 
-The approved [target orchestration architecture](docs/target-architecture.md) separates a privileged internal Chief of Staff from a future external Front Desk and introduces a case and task registry. It is a future direction, not active runtime behavior; the current architecture and baseline remain authoritative until each capability is implemented and verified.
+The repository now includes typed coordination contracts, a SQLite case/task Registry, and a thin OpenClaw observability plugin. These modules are locally tested but are not referenced by gateway templates or `infra/deploy.sh`, so they do not change current runtime behavior. The approved [target orchestration architecture](docs/target-architecture.md) explains how a future privileged Chief of Staff can use them to correlate owner requests, agent work, delivery attempts, terminal outcomes, and the final owner-facing return. Direct gateway-to-gateway messaging remains disabled.
 
 ## Repository Usage
 
 ```bash
 python -m pytest core/tests/
+node --test core/observability/openclaw-plugin/tests/*.test.js
 bash -n infra/deploy.sh
 ```
 
-`infra/deploy.sh` synchronizes agent workspaces into instance-specific OpenClaw directories. Each active agent uses a separate gateway, state directory, port, Slack app, and OAuth login. Never commit secrets. Use `infra/.env.example` as the reference for a separate `.env` file.
+`infra/deploy.sh` synchronizes agent workspaces into instance-specific OpenClaw directories. The deployment model assigns each agent a separate gateway, state directory, port, Slack app, and OAuth login. Live server behavior has not been verified from this repository. Never commit secrets. Use `infra/.env.example` as the reference for a separate `.env` file.
+
+Do not manually copy or enable the Registry or thin-observe plugin as part of the current deployment procedure. Their runtime paths, credentials, configuration, health checks, and rollback behavior require separate activation slices.
 
 ## Notion Publishing
 

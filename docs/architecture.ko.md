@@ -22,6 +22,20 @@
 
 지정 회사 에이전트 런타임은 회사에서 정의한 에이전트 identity를 위해 프로비저닝한 운영 service, gateway, worker 또는 예약 작업 환경이다. 이 경계는 구현 프레임워크와 무관하다. 공유 로그북 접근 권한이 있는 identity는 회사 런타임 로그북을 사용하고 Rookie는 격리된 logging surface를 사용한다. 저장소 개발은 별도의 증거 영역이다. Codex, Orca, GitHub 코딩 에이전트, CI, 로컬 개발 도구는 런타임 로깅이 아니라 Git, Pull Request 이력, 검증 결과를 사용한다. 로그북 테스트는 임시 데이터베이스를 사용하며 회사 런타임 데이터베이스에 기록하지 않는다.
 
+## 증거 영역과 활성화 상태
+
+세 가지 증거 영역은 서로 다른 책임을 가진다. 한 영역의 기록을 다른 영역이 담당하는 사실의 증거로 사용하지 않는다.
+
+| 영역 | 저장소 상태 | 현재 런타임 상태 | 답하는 핵심 질문 |
+|---|---|---|---|
+| 런타임 로그북 | 구현 및 로컬 테스트 완료 | 런타임 규칙에서 요구하지만 gateway가 호출할 interface와 실제 기록은 운영 검증하지 않음 | 어떤 논리 작업이 어떤 안전한 입력·출력 digest 및 결과로 끝났는가? |
+| Coordination Registry | 구현 및 로컬 테스트 완료 | 어떤 gateway도 열거나 설정하거나 호출하지 않음 | 어떤 case 또는 task가 진행, 배정, 대기, 재시도, timeout, 전달 또는 종료 상태인가? |
+| Thin gateway telemetry | Plugin 구현 및 로컬 테스트 완료 | Template이 load하지 않고 배포가 복사하지 않으며 실제 OpenClaw에서 inspect하지 않음 | Gateway가 입력을 관찰하고 run을 끝내거나 outbound 전송 시도를 보고했는가? |
+
+Registry는 진행 상태를 저장하고 로그북은 논리 작업의 최종 기록을 저장한다. Thin telemetry는 fail-open 방식의 lifecycle 증거이므로 논리 작업 성공, 사장 확인 또는 최종 case 종료를 입증할 수 없다. 민감한 correlation 값은 digest와 불투명 식별자만 저장한다. 미래의 검증된 전송 경로가 coordination metadata를 전달하기 전까지 telemetry의 `case_id`와 `task_id`는 비어 있다.
+
+현재 저장소 배포 helper는 agent workspace와 OpenClaw 설정을 복사한다. 호출 가능한 로그북 adapter, Registry database, telemetry plugin, telemetry secret, retention job, query API 또는 dashboard는 프로비저닝하지 않는다. 따라서 코드 존재와 로컬 테스트를 실제 운영 observability로 보고해서는 안 된다.
+
 ## 에스컬레이션 경로
 
 팀은 동일 작업을 안전한 범위에서 최대 두 번 재시도할 수 있다. 계속 실패하면 task_id, 시도 내용, 오류, 필요한 도움을 비서실장에게 보고한다. 비서실장은 기존 지식과 로그로 해결을 시도한다. 예산, 정책, 대외 약속, 권한 확대 또는 그 밖의 인간 판단이 필요한 미해결 사안만 선택지와 권고안을 포함해 사장에게 전달한다.
@@ -30,7 +44,7 @@
 
 OpenClaw는 별도로 설치하며 이 저장소에 포함하지 않는다. 비서실장, AX 교육팀, 감사팀은 각각 격리된 상태 디렉터리, workspace, 게이트웨이 포트, Slack 앱, OpenAI OAuth 로그인을 사용한다. 선택적인 신입은 네 번째 격리 인스턴스를 사용한다. `infra/deploy.sh`는 저장소가 관리하는 workspace 파일과 설정 템플릿을 `~/openclaw-workspaces/<name>/` 및 `~/openclaw-homes/<name>/`으로 복사한다. OpenClaw 설치나 OAuth는 수행하지 않는다.
 
-OpenClaw는 현재 런타임 구현이며 로그북 범위 정의의 일부가 아니다. 이후 Hermes, LangChain 또는 직접 구현한 런타임도 같은 지정 런타임 계약을 따른다. 활성 게이트웨이는 한 서버에서 실행되며 같은 전사 logbook에 기록한다. OpenAI OAuth 자격 증명은 각 상태 디렉터리 안에만 두고 저장소에서 배포하지 않는다.
+OpenClaw는 선택된 런타임 구현이며 로그북 범위 정의의 일부가 아니다. 이후 Hermes, LangChain 또는 직접 구현한 런타임도 같은 지정 런타임 계약을 따른다. 설정된 topology는 한 서버에 격리 gateway를 두고 승인된 identity가 shared logbook을 사용하도록 의도하지만, 저장소 검증으로 실제 gateway의 logbook 기록을 입증하지는 않았다. OpenAI OAuth 자격 증명은 각 상태 디렉터리 안에만 두고 저장소에서 배포하지 않는다.
 
 ## 교안과 Notion
 
@@ -40,9 +54,11 @@ Git은 `curriculum/**/*.md`의 원본이다. 기본 게시 경로는 사람이 �
 
 ## 목표 오케스트레이션 방향
 
-승인된 미래 방향은 비서실장의 내부 오케스트레이션과 우선순위가 낮은 외부 Front Desk를 분리하고 결정론적인 case 및 task registry를 도입하는 것이다. 목표 책임, 신뢰 경계, 구현 순서는 [target-architecture.md](target-architecture.md)를 참고한다.
+승인된 미래 방향은 비서실장의 내부 오케스트레이션과 우선순위가 낮은 외부 Front Desk를 분리하고, 구현된 coordination contract, 결정론적인 case/task Registry, thin telemetry를 별도 증거 영역으로 활성화하는 것이다. 목표 책임, end-to-end correlation 모델, 신뢰 경계, 구현 순서는 [target-architecture.md](target-architecture.md)를 참고한다.
 
-이 목표는 현재 활성 런타임 동작이 아니다. 특히 게이트웨이 사이의 에이전트 직접 메시징 금지는 별도로 승인된 Slack 전송 및 권한 작업 단위를 구현하고 검증할 때까지 계속 적용한다.
+목표 trace는 하나의 `case_id`와 관련 `task_id`를 사장 요청부터 dispatch, 구조화된 agent 결과, 비서실장 평가, 사장에게 전달하는 최종 산출물까지 이어 준다. 사장에게 반환하는 최종 값에는 case ID, 최종 outcome, 간결하게 승인된 결과 또는 안전한 reference, 증거 요약, 한계, 아직 필요한 의사결정을 포함한다. Task 성공은 최종 전달이나 사장 확인과 같지 않다.
+
+이 목표는 현재 활성 런타임 동작이 아니다. 특히 gateway 사이의 agent 직접 messaging 금지는 별도로 승인된 transport, authority, correlation, verification 작업 단위를 함께 구현할 때까지 계속 적용한다. 구현된 Registry와 plugin이 이 금지를 완화하지 않는다.
 
 ## 문서 언어 정책
 
