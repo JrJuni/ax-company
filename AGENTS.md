@@ -64,6 +64,14 @@
 - Preview every Notion synchronization first. Only an explicit `--apply` may write repository curriculum files or Notion pages.
 - Address review feedback within the same slice and repeat its verification before requesting approval again.
 
+## Current and Target Documentation
+
+- Treat source code, executable tests, `docs/baseline.md`, and the verified current architecture as descriptions of active behavior.
+- Treat documents explicitly labeled as target architecture, roadmap, proposal, or future direction as non-operative design guidance.
+- A target document does not activate a runtime capability, permission, schema, transport, or agent responsibility.
+- Update active runtime rules and baseline contracts only in the same approved slice that implements and verifies the corresponding behavior.
+- In `docs/status.md`, distinguish completed documentation decisions from implemented and operationally verified capabilities.
+
 ## Language Policy
 
 - English is the source language for repository instructions, architecture, personas, skills, prompts, configuration comments, and curriculum files.

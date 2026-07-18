@@ -2,7 +2,50 @@
 
 This file records the latest completed slices and their verification evidence. Read the newest entry first. Older entries are retained for traceability and should be searched by date, topic, or file path instead of loaded wholesale.
 
-## Latest Update - 2026-07-18
+## Latest Update - 2026-07-19
+
+### Coordination contracts
+
+Completed:
+
+- Added immutable actor identities with generic roles and a deny-by-default authority matrix.
+- Added typed command and result envelopes with case/task correlation, safe references, explicit task outcomes, and serialization-safe output.
+- Kept external users outside the privileged coordination boundary and limited a generic external surface to structured requests and escalation.
+- Kept the module side-effect free: no Registry persistence, Slack transport, runtime logbook writes, or active agent-to-agent messaging.
+
+Verification:
+
+- `python -m pytest core/tests/test_coordination.py -q` -> 21 passed.
+- `python -m pytest core/tests -q` -> 39 passed.
+- English-source ASCII scan -> passed.
+- `git diff --check` -> passed.
+
+## Previous Update - 2026-07-19
+
+### Target orchestration architecture decision
+
+Completed documentation decision:
+
+- Defined the future responsibility split between Owner, Chief of Staff, AX Education, Audit, Front Desk, and Rookie.
+- Separated ongoing case and task state from terminal runtime audit records.
+- Defined Quality Gate as a stateless evaluation responsibility and Front Desk memory as a controlled derivative of approved knowledge.
+- Recorded the intended implementation order, including the previously omitted AX vertical slice.
+- Added repository rules that prevent target documents from being mistaken for active runtime contracts.
+
+Not implemented or operationally verified:
+
+- No case/task registry, command/result protocol, Slack bot-to-bot transport, Front Desk runtime, managed memory, or Quality Gate was added.
+- Current gateway messaging restrictions, agent rules, baseline contracts, code, and deployment configuration remain unchanged.
+- Every target capability requires a separate approved implementation slice before it can become active behavior.
+
+Verification:
+
+- Local Markdown link audit -> passed.
+- English-source ASCII and Korean-file boundary scans -> passed.
+- Current-versus-target contract review -> passed.
+- `git diff --check` -> passed.
+
+## Previous Update - 2026-07-18
 
 ### Notion adapter audit boundary
 

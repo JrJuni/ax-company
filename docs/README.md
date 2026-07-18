@@ -18,6 +18,7 @@ Use this map to load the smallest context needed for a task. Do not read every d
    - Recommended branch, review, development provenance, and promotion workflow for AI-assisted changes.
 
 Read `lesson-learned.md` only when a failure repeats or historical debugging context is needed.
+Read `target-architecture.md` when planning the approved future orchestration model. It is not an active runtime contract.
 
 ## Active Documents
 
@@ -30,6 +31,12 @@ Read `lesson-learned.md` only when a failure repeats or historical debugging con
 | `status.md` | Checking the latest completed slice and evidence |
 | `lesson-learned.md` | Investigating a repeated or environment-specific failure |
 
+## Target Documents
+
+| File | Use When |
+|---|---|
+| `target-architecture.md` | Planning future Chief of Staff orchestration, the case/task registry, Front Desk, managed memory, or their activation slices |
+
 ## Source-of-truth Order
 
 When documentation conflicts, prefer:
@@ -39,6 +46,8 @@ When documentation conflicts, prefer:
 3. The latest verified state in `status.md`
 4. Historical entries in `lesson-learned.md`
 
+Target documents do not override this order and do not activate runtime behavior.
+
 ## Maintenance Rules
 
 - Keep English as the source language for persistent repository documents.
@@ -46,4 +55,5 @@ When documentation conflicts, prefer:
 - Keep durable behavior in `baseline.md`, not only in status history.
 - Add only real, reproducible failures to `lesson-learned.md`.
 - Keep newest status entries at the top and preserve older entries for traceability.
+- Label target designs as non-operative until their implementation and verification update the active contracts.
 - Prefer short documents and targeted reading over broad context loading.
