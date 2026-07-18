@@ -2,7 +2,7 @@
 
 ## Organization and Responsibilities
 
-The owner is a human who receives scheduled reports and approval requests through Slack DM. The Chief of Staff runs in an isolated OpenClaw gateway and aggregates the shared logs of the AX Education Team and Audit Team every eight hours. The AX Education Team handles research verification, curriculum quality review, learner Q&A, and approved curriculum synchronization with Notion. The Audit Team independently checks log completeness, vulnerabilities and permissions, and silent failures.
+The owner is a human who receives scheduled reports and approval requests through Slack DM. The Chief of Staff runs in an isolated OpenClaw gateway and aggregates the shared logs of the AX Education Team and Audit Team every eight hours. The AX Education Team handles research verification, curriculum quality review, learner Q&A, and preparation of curriculum publication previews. The owner uses Orca's Notion MCP connection for supervised Notion writes. The Audit Team independently checks log completeness, vulnerabilities and permissions, and silent failures.
 
 The Rookie is an optional isolated observer. It does not access repository code or internal `logs/`. It creates questions from approved curriculum material and sends them to the AX Education Team Q&A surface.
 
@@ -32,7 +32,9 @@ All active gateways run on one server and write to the same company logbook. Ope
 
 ## Curriculum and Notion
 
-Only `curriculum/**/*.md` participates in Notion synchronization. The tracked mapping contains local paths and Notion page IDs; ignored runtime state stores the last synchronized hashes. A preview classifies each page as unchanged, Git-only, Notion-only, or conflicting. Writes require `--apply`, and conflicts stop without changing either side. Only AX Education receives the Notion credential. Rookie and Audit do not receive it.
+Git is the source of truth for `curriculum/**/*.md`. The default publication path is supervised: AX Education prepares the proposed curriculum change, the owner reviews it in Orca, and Orca's authenticated Notion MCP connection reads or writes the target page. Every write requires an explicit `--apply` instruction. The Notion MCP OAuth state belongs to the client and is never committed to this repository or deployed to an OpenClaw gateway.
+
+`core.notion_sync` is a deferred optional adapter for a future unattended or scheduled requirement. If enabled, its tracked mapping contains local paths and Notion page IDs, ignored runtime state stores the last synchronized hashes, and a preview classifies each page as unchanged, Git-only, Notion-only, or conflicting. Conflicts stop without changing either side. Optional automation credentials may be provided only to the AX Education environment; Chief of Staff, Rookie, and Audit do not receive them.
 
 ## Documentation Language Policy
 
