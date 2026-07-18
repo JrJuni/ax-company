@@ -1,4 +1,4 @@
-"""SQLite-backed runtime task audit logging with an optional JSONL mirror."""
+"""SQLite audit records for designated company-agent runtime tasks."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def log(
     db_path: str | os.PathLike[str] | None = None,
     jsonl_path: str | os.PathLike[str] | None = None,
 ) -> dict[str, Any]:
-    """Record one agent activity and optionally append the same record to JSONL."""
+    """Write one company-agent runtime record and optionally mirror it to JSONL."""
 
     if status not in VALID_STATUSES:
         raise ValueError(f"status must be one of {sorted(VALID_STATUSES)}")
@@ -98,7 +98,7 @@ def query(
     *,
     db_path: str | os.PathLike[str] | None = None,
 ) -> list[dict[str, Any]]:
-    """Return records at or after ``since``, with optional exact filters."""
+    """Return runtime records at or after ``since``, with exact filters."""
 
     if status is not None and status not in VALID_STATUSES:
         raise ValueError(f"status must be one of {sorted(VALID_STATUSES)}")

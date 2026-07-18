@@ -13,13 +13,18 @@ This document records durable runtime contracts and the minimum verification gat
 
 ## Logbook Contract
 
-The logbook is a runtime audit module for tracing the input boundary, output boundary, and outcome of work performed by company AI agents. It is not a transcript recorder or a repository development journal.
+The logbook is a runtime audit module for tracing the input boundary, output boundary, and outcome of work performed by company-defined agent identities in a designated company-agent runtime. It is not a transcript recorder or a repository development journal.
 
+- A designated company-agent runtime is an operational service, gateway, worker, or scheduled-job environment provisioned to run a company-defined agent identity. The contract does not depend on OpenClaw, Hermes, LangChain, or any other agent framework.
+- Runtime designation is an explicit deployment or operations decision. A process does not enter scope merely because an operator invokes it, an agent performs it, or a task is labeled as runtime work.
 - One terminal record represents one completed logical runtime task.
 - `input_digest` and `output_digest` store a reproducible summary or hash of the task boundaries. They do not store raw prompts, responses, hidden reasoning, secrets, or sensitive source text.
 - Chat turns, individual tool calls, shell commands, and intermediate steps are not separate logbook records.
-- The contract applies to work executed by active agent runtimes and to scheduled runtime tasks wrapped by `core/logbook/cron_wrapper.sh`.
-- Source-worktree maintenance such as code or documentation edits, local verification, reviews, branch operations, commits, and pull requests is development provenance, not runtime agent activity. Git, pull-request records, and test evidence track that work.
+- The contract applies to company-defined agent identities operating inside designated company-agent runtimes and to their scheduled tasks wrapped by `core/logbook/cron_wrapper.sh`.
+- Identities with shared-logbook access use `core.logbook`. Rookie follows the same logical-task boundary through an operator-provided isolated logging surface and does not receive shared-database credentials.
+- All development-stage work is excluded, including source-worktree maintenance, local verification, reviews, CI, branch operations, commits, and pull requests performed by coding agents or developer tools. Git, pull-request records, and test evidence track that work.
+- `AX_LOGBOOK_DB` selects a database path; it does not designate a runtime or change this scope boundary.
+- `log()` is a low-level writer and does not detect execution context. Callers outside a designated company-agent runtime must not write to the company runtime database.
 - Tests of this module use an explicit temporary database or fixture and never use the company runtime database.
 
 The SQLite schema stores:
@@ -31,7 +36,7 @@ status(success|fail|escalated), error
 
 Public functions:
 
-- `log(agent, skill, task_id, action, ...)` writes one SQLite record and optionally appends the same record to JSONL.
+- `log(agent, skill, task_id, action, ...)` writes one company-agent runtime record and optionally appends the same record to JSONL.
 - `query(since, agent=None, status=None)` returns matching records ordered by timestamp and insertion order.
 - Invalid statuses raise `ValueError` before a record is written.
 - Digest fields contain summaries or hashes, not raw runtime input or output.

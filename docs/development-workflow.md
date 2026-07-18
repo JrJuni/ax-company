@@ -14,9 +14,9 @@ This document is a recommended workflow, not an enforced repository rule. It des
 
 ## Development Evidence and the Runtime Logbook
 
-Git history, pull-request records, review conversations, and test results are the provenance system for repository development. AI-assisted source edits, documentation changes, local commands, tests, reviews, commits, and pull requests performed in a source worktree are not written to `core.logbook`.
+Git history, pull-request records, review conversations, and test results are the provenance system for repository development. AI-assisted source edits, documentation changes, local commands, tests, reviews, commits, and pull requests performed in a source worktree are never written to the company runtime logbook.
 
-`core.logbook` has a separate purpose: it audits the input boundary, output boundary, and outcome of logical tasks performed by deployed or operator-invoked company agent runtimes. Development work enters that logbook only when it is itself executed as an explicitly assigned runtime-agent task; the runtime records the task once, not every development step. Tests of the logbook must use an explicit temporary database or fixture.
+`core.logbook` has a separate purpose: it audits logical tasks performed by a company-defined agent identity inside a designated company-agent runtime. The designated operational context, not the agent framework, request wording, or operator invocation alone, determines scope. Development work never enters that logbook, including work explicitly assigned to Codex, Orca, a GitHub coding agent, or another source-worktree tool. Tests of the logbook must use an explicit temporary database or fixture.
 
 ## Branch Roles
 

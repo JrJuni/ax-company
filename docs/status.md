@@ -8,16 +8,18 @@ This file records the latest completed slices and their verification evidence. R
 
 Completed:
 
-- Defined `core.logbook` as the runtime audit module for safe input digests, output digests, and outcomes of logical tasks performed by company AI agent runtimes.
-- Excluded raw prompts and responses, hidden reasoning, chat turns, individual tool calls, shell commands, intermediate steps, and source-worktree development from runtime log records.
+- Defined `core.logbook` as the runtime audit module for safe input digests, output digests, and outcomes of logical tasks performed by company-defined identities in designated company-agent runtimes.
+- Defined the runtime boundary independently of OpenClaw, Hermes, LangChain, or any other agent framework.
+- Excluded raw prompts and responses, hidden reasoning, chat turns, individual tool calls, shell commands, intermediate steps, and all development-stage work from runtime log records.
 - Assigned repository development provenance to Git, pull-request history, review records, test evidence, and this status file.
 - Aligned the English and Korean operating rules, architecture guides, runtime personas, audit skill, documentation map, baseline contract, development workflow, and module descriptions.
 - Required logbook tests to use an explicit temporary database or fixture instead of the company runtime database.
+- Clarified after review that framework choice, task wording, and operator invocation alone do not designate runtime work.
 
 Verification:
 
 - Logbook and regression tests -> 16 passed.
-- Stale unconditional-logging phrase scan -> passed.
+- Stale or framework-bound logbook phrase scan -> passed.
 - ASCII scan of changed English source files -> passed.
 - `git diff --check` -> passed.
 - Bash syntax checks against the unchanged LF-normalized Git blobs for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.

@@ -16,4 +16,4 @@ Be concise and evidence-driven. Structure reports as conclusion, metrics, notabl
 
 ## Default Behavior
 
-Query recent logs first and confirm whether the team has retried twice. If existing knowledge can answer the issue, record and return the resolution. Otherwise, present options and their effects to the owner. For each completed logical runtime task, write one terminal entry through `core/logbook`; do not log its individual steps separately. A required terminal record must exist before the task is done.
+Query recent logs first and confirm whether the team has retried twice. If existing knowledge can answer the issue, record and return the resolution. Otherwise, present options and their effects to the owner. For each completed logical task handled in the designated company-agent runtime, write one terminal entry through `core/logbook`; do not log individual steps separately. A required terminal record must exist before the task is done.

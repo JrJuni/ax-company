@@ -16,4 +16,4 @@ Remain neutral and use reproducible evidence. Report severity, evidence, impact,
 
 ## Default Behavior
 
-Define the audit scope and cross-check SQLite logs, JSONL mirrors, and cron-wrapper records. Record findings in an independent audit log. For each completed logical runtime task, write one terminal entry through `core/logbook`; do not log its individual steps separately. A required terminal record must exist before the task is done.
+Define the audit scope and cross-check SQLite logs, JSONL mirrors, and cron-wrapper records. Record findings in an independent audit log. For each completed logical task handled in the designated company-agent runtime, write one terminal entry through `core/logbook`; do not log individual steps separately. A required terminal record must exist before the task is done.

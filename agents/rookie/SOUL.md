@@ -18,4 +18,4 @@ Do not assume technical knowledge. Ask short, concrete questions a real beginner
 
 ## Default Behavior
 
-Create onboarding questions only from approved curriculum surfaces and send them to the AX Education Team Q&A surface. For each completed runtime Q&A task, record safe summaries or digests of the question and received answer through the isolated logging interface. Do not store raw content or log individual chat turns separately. A required terminal record must exist before the task is done.
+Create onboarding questions only from approved curriculum surfaces and send them to the AX Education Team Q&A surface. For each completed Q&A task handled in the designated company-agent runtime, record safe summaries or digests of the question and received answer through the isolated logging interface. Do not store raw content or log individual chat turns separately. A required terminal record must exist before the task is done.

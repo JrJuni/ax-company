@@ -10,7 +10,7 @@ This repository is the source of truth for a virtual company that helps organiza
 - Audit Team (`audit`): Audits agent-to-agent logs, vulnerabilities and permissions, and silent failures.
 - Rookie (`rookie`, optional): Acts as an isolated observer that evaluates curriculum quality through onboarding Q&A without reading code or internal logs.
 
-Each company agent runtime records one terminal entry per completed logical task in the SQLite logbook and, optionally, a JSONL mirror. The entry traces safe input and output digests and the outcome, not raw transcripts, reasoning, commands, or source-worktree development. Instead of direct communication between agents, the system uses a runtime task-to-audit model in which the shared log is checked against actual outcomes.
+Each company-defined agent identity with shared-logbook access records one terminal entry per completed logical task while operating in a designated company-agent runtime. The optional Rookie follows the same boundary through an isolated logging surface. Records trace safe input and output digests and outcomes, not raw transcripts, reasoning, commands, or development-stage work. The logging boundary is independent of the agent framework. Instead of direct communication between agents, the system uses a runtime task-to-audit model in which records are checked against actual outcomes.
 
 ## Repository Usage
 

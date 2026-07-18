@@ -1,4 +1,4 @@
-"""Runtime task input, output, and outcome audit log for company agents."""
+"""Audit log for tasks performed in designated company-agent runtimes."""
 
 from .logbook import log, query
 

@@ -9,7 +9,7 @@ The Rookie is an optional isolated observer. It does not access repository code 
 ## Runtime Task-to-audit Flow
 
 ```text
-Runtime agent task -> input/output digest + outcome -> SQLite + JSONL
+Designated company-agent task -> input/output digest + outcome -> SQLite + JSONL
           |                                               |
           +----------------> Chief of Staff <-------------+--> Audit Team
                                       |
@@ -18,9 +18,9 @@ Runtime agent task -> input/output digest + outcome -> SQLite + JSONL
                                 Owner (human)
 ```
 
-The gateways do not use direct agent-to-agent messaging. Each completed logical runtime task writes one terminal record containing safe input and output digests and its outcome, and the Audit Team compares that record with the actual outcome. The logbook does not capture raw prompts or responses, hidden reasoning, each chat turn, each tool call, or each shell command. Scheduled runtime work runs through a wrapper that also records start and completion so that missing self-reports can be detected.
+The gateways do not use direct agent-to-agent messaging. Each completed logical task handled inside a designated company-agent runtime writes one terminal record containing safe input and output digests and its outcome, and the Audit Team compares that record with the actual outcome. The logbook does not capture raw prompts or responses, hidden reasoning, each chat turn, each tool call, or each shell command. Scheduled work belonging to a designated company-agent runtime runs through a wrapper that also records start and completion so that missing self-reports can be detected.
 
-Repository development is a separate evidence domain. Source-worktree edits, tests, reviews, branches, commits, and pull requests are tracked through Git, pull-request history, and verification results, not the company runtime logbook. Logbook tests use temporary databases and do not write to the company runtime database.
+A designated company-agent runtime is an operational service, gateway, worker, or scheduled-job environment provisioned for a company-defined agent identity. This boundary is independent of the implementation framework. Identities with shared-logbook access use the company runtime logbook; Rookie uses an isolated logging surface. Repository development is a separate evidence domain: Codex, Orca, GitHub coding agents, CI, and local development tools use Git, pull-request history, and verification results, not runtime logging. Logbook tests use temporary databases and do not write to the company runtime database.
 
 ## Escalation Path
 
@@ -30,13 +30,13 @@ A team may retry the same task at most twice within a safe scope. If the task st
 
 OpenClaw is installed separately and is not part of this repository. Chief of Staff, AX Education, and Audit each use an isolated state directory, workspace, gateway port, Slack app, and OpenAI OAuth login. The optional Rookie uses a fourth isolated instance. `infra/deploy.sh` copies repository-owned workspace files and configuration templates to `~/openclaw-workspaces/<name>/` and `~/openclaw-homes/<name>/`. It never installs OpenClaw or performs OAuth.
 
-All active gateways run on one server and write to the same company logbook. OpenAI OAuth credentials remain inside each state directory and are never deployed from the repository.
+OpenClaw is the current runtime implementation, not part of the logbook scope definition. A future Hermes, LangChain, or custom implementation follows the same designated-runtime contract. All active gateways run on one server and write to the same company logbook. OpenAI OAuth credentials remain inside each state directory and are never deployed from the repository.
 
 ## Curriculum and Notion
 
-Git is the source of truth for `curriculum/**/*.md`. The default publication path is supervised: AX Education prepares the proposed curriculum change, the owner reviews it in Orca, and Orca's authenticated Notion MCP connection reads or writes the target page. Every write requires an explicit `--apply` instruction. The Notion MCP OAuth state belongs to the client and is never committed to this repository or deployed to an OpenClaw gateway.
+Git is the source of truth for `curriculum/**/*.md`. The default publication path is supervised: AX Education prepares the proposed curriculum change, the owner reviews it in Orca, and Orca's authenticated Notion MCP connection reads or writes the target page. Every write requires an explicit `--apply` instruction. This supervised Orca path is outside the designated company-agent runtime and uses Git and Notion history for provenance. The Notion MCP OAuth state belongs to the client and is never committed to this repository or deployed to an OpenClaw gateway.
 
-`core.notion_sync` is a deferred optional adapter for a future unattended or scheduled requirement. If enabled, its tracked mapping contains local paths and Notion page IDs, ignored runtime state stores the last synchronized hashes, and a preview classifies each page as unchanged, Git-only, Notion-only, or conflicting. Conflicts stop without changing either side. Optional automation credentials may be provided only to the AX Education environment; Chief of Staff, Rookie, and Audit do not receive them.
+`core.notion_sync` is a deferred optional adapter for a future unattended or scheduled requirement. If enabled, it runs in a designated AX Education runtime and uses the runtime logbook. Its tracked mapping contains local paths and Notion page IDs, ignored runtime state stores the last synchronized hashes, and a preview classifies each page as unchanged, Git-only, Notion-only, or conflicting. Conflicts stop without changing either side. Optional automation credentials may be provided only to that environment; Chief of Staff, Rookie, and Audit do not receive them.
 
 ## Documentation Language Policy
 
