@@ -4,6 +4,36 @@ This file records the latest completed slices and their verification evidence. R
 
 ## Latest Update - 2026-07-18
 
+### Supervised Notion publishing through Orca MCP
+
+Completed:
+
+- Made Git the explicit source of truth for curriculum files and Orca's authenticated Notion MCP connection the default supervised publication path.
+- Kept `core.notion_sync` as a deferred optional adapter for a future owner-approved unattended or scheduled workflow.
+- Removed Notion CLI and internal-connection setup from the required OpenClaw deployment path.
+- Clarified that client-managed Notion OAuth state is not stored in the repository or deployed to OpenClaw gateways.
+- Updated AX Education guidance to prepare publication previews and require an explicit owner `--apply` instruction before any Notion write.
+
+Connectivity evidence:
+
+- The current Orca session authenticated to the owner's Notion workspace.
+- Notion MCP fetched the provided `AX-Company` page and its child `AX` resources database, including the database schema and views.
+- The connected tool reported page create and update capabilities as available.
+
+Repository verification:
+
+- `python -m pytest core/tests/ -q` -> 16 passed.
+- Git Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
+- Local Markdown link audit -> passed.
+- English-source ASCII policy scan -> passed.
+- `git diff --check` -> passed.
+
+Unverified or deferred:
+
+- No Notion write was performed because no explicit `--apply` instruction was given.
+- Page-specific write permission remains to be proven by a reversible owner-approved edit.
+- The optional `ntn` synchronization path remains locally tested but has not been executed against Notion.
+
 ### AI-assisted branch and review guide
 
 Completed:
