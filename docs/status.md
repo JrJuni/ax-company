@@ -4,6 +4,78 @@ This file records the latest completed slices and their verification evidence. R
 
 ## Latest Update - 2026-07-18
 
+### Notion adapter audit boundary
+
+Completed:
+
+- Made `core.notion_sync` execution-context neutral and removed its direct dependency on `core.logbook`.
+- Preserved preview, apply, conflict, blocked-plan, and error exit behavior while preventing manual or development use from writing the company runtime database.
+- Assigned runtime audit ownership to the designated company-agent runtime caller and scheduled audit ownership to `core/logbook/cron_wrapper.sh`.
+- Aligned the company rules, baseline, English and Korean architecture guides, and AX Education Notion skill with the caller-owned audit boundary.
+
+Verification:
+
+- `python -m pytest core/tests/test_notion_sync.py -q` -> 12 passed.
+- `python -m pytest core/tests -q` -> 18 passed.
+
+### Runtime logbook scope
+
+Completed:
+
+- Defined `core.logbook` as the runtime audit module for safe input digests, output digests, and outcomes of logical tasks performed by company-defined identities in designated company-agent runtimes.
+- Defined the runtime boundary independently of OpenClaw, Hermes, LangChain, or any other agent framework.
+- Excluded raw prompts and responses, hidden reasoning, chat turns, individual tool calls, shell commands, intermediate steps, and all development-stage work from runtime log records.
+- Assigned repository development provenance to Git, pull-request history, review records, test evidence, and this status file.
+- Aligned the English and Korean operating rules, architecture guides, runtime personas, audit skill, documentation map, baseline contract, development workflow, and module descriptions.
+- Required logbook tests to use an explicit temporary database or fixture instead of the company runtime database.
+- Clarified after review that framework choice, task wording, and operator invocation alone do not designate runtime work.
+
+Verification:
+
+- Logbook and regression tests -> 16 passed.
+- Stale or framework-bound logbook phrase scan -> passed.
+- ASCII scan of changed English source files -> passed.
+- `git diff --check` -> passed.
+- Bash syntax checks against the unchanged LF-normalized Git blobs for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
+
+Known environment limitation:
+
+- Direct `bash -n` checks of the Windows worktree copies encounter existing CRLF line endings. The scripts were not changed in this slice; their committed LF-normalized blobs pass syntax validation.
+
+## Previous Update - 2026-07-18
+
+### Supervised Notion publishing through Orca MCP
+
+Completed:
+
+- Made Git the explicit source of truth for curriculum files and Orca's authenticated Notion MCP connection the default supervised publication path.
+- Kept `core.notion_sync` as a deferred optional adapter for a future owner-approved unattended or scheduled workflow.
+- Removed Notion CLI and internal-connection setup from the required OpenClaw deployment path.
+- Clarified that client-managed Notion OAuth state is not stored in the repository or deployed to OpenClaw gateways.
+- Updated AX Education guidance to prepare publication previews and require an explicit owner `--apply` instruction before any Notion write.
+
+Connectivity evidence:
+
+- The current Orca session authenticated to the owner's Notion workspace.
+- Notion MCP fetched the provided `AX-Company` page and its child `AX` resources database, including the database schema and views.
+- The connected tool reported page create and update capabilities as available.
+
+Repository verification:
+
+- `python -m pytest core/tests/ -q` -> 16 passed.
+- Git Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
+- Local Markdown link audit -> passed.
+- English-source ASCII policy scan -> passed.
+- `git diff --check` -> passed.
+
+Unverified or deferred:
+
+- No Notion write was performed because no explicit `--apply` instruction was given.
+- Page-specific write permission remains to be proven by a reversible owner-approved edit.
+- The optional `ntn` synchronization path remains locally tested but has not been executed against Notion.
+
+## Previous Update - 2026-07-18
+
 ### AI-assisted branch and review guide
 
 Completed:

@@ -9,8 +9,23 @@ This document records durable runtime contracts and the minimum verification gat
 - Runtime Python code uses only the standard library.
 - Secrets exist only in an uncommitted `.env` file and must not appear in logs, prompts, tests, or committed configuration.
 - OpenAI OAuth credentials remain in OpenClaw state directories and are never deployed from this repository.
+- Notion MCP OAuth state remains in the connected client. The default supervised workflow does not deploy a Notion token to an OpenClaw gateway.
 
 ## Logbook Contract
+
+The logbook is a runtime audit module for tracing the input boundary, output boundary, and outcome of work performed by company-defined agent identities in a designated company-agent runtime. It is not a transcript recorder or a repository development journal.
+
+- A designated company-agent runtime is an operational service, gateway, worker, or scheduled-job environment provisioned to run a company-defined agent identity. The contract does not depend on OpenClaw, Hermes, LangChain, or any other agent framework.
+- Runtime designation is an explicit deployment or operations decision. A process does not enter scope merely because an operator invokes it, an agent performs it, or a task is labeled as runtime work.
+- One terminal record represents one completed logical runtime task.
+- `input_digest` and `output_digest` store a reproducible summary or hash of the task boundaries. They do not store raw prompts, responses, hidden reasoning, secrets, or sensitive source text.
+- Chat turns, individual tool calls, shell commands, and intermediate steps are not separate logbook records.
+- The contract applies to company-defined agent identities operating inside designated company-agent runtimes and to their scheduled tasks wrapped by `core/logbook/cron_wrapper.sh`.
+- Identities with shared-logbook access use `core.logbook`. Rookie follows the same logical-task boundary through an operator-provided isolated logging surface and does not receive shared-database credentials.
+- All development-stage work is excluded, including source-worktree maintenance, local verification, reviews, CI, branch operations, commits, and pull requests performed by coding agents or developer tools. Git, pull-request records, and test evidence track that work.
+- `AX_LOGBOOK_DB` selects a database path; it does not designate a runtime or change this scope boundary.
+- `log()` is a low-level writer and does not detect execution context. Callers outside a designated company-agent runtime must not write to the company runtime database.
+- Tests of this module use an explicit temporary database or fixture and never use the company runtime database.
 
 The SQLite schema stores:
 
@@ -21,10 +36,10 @@ status(success|fail|escalated), error
 
 Public functions:
 
-- `log(agent, skill, task_id, action, ...)` writes one SQLite record and optionally appends the same record to JSONL.
+- `log(agent, skill, task_id, action, ...)` writes one company-agent runtime record and optionally appends the same record to JSONL.
 - `query(since, agent=None, status=None)` returns matching records ordered by timestamp and insertion order.
 - Invalid statuses raise `ValueError` before a record is written.
-- Digest fields contain summaries or hashes, not sensitive source text.
+- Digest fields contain summaries or hashes, not raw runtime input or output.
 
 ## Scheduled-task Contract
 
@@ -43,14 +58,25 @@ Public functions:
 - `--no-restart` supports the first sync before manual OAuth; a later normal deployment restarts the gateway.
 - Deployment requires an existing OpenClaw CLI. It does not install OpenClaw, perform OAuth, create Slack apps, or configure Notion.
 
-## Notion Synchronization Contract
+## Notion Publishing Contract
 
-- Only `curriculum/**/*.md` is synchronized.
+- Git is the source of truth for `curriculum/**/*.md`.
+- The default path uses Orca's authenticated Notion MCP connection for supervised reads and writes.
+- AX Education prepares a publication preview; the owner reviews it and must provide an explicit `--apply` instruction before a Notion write.
+- Client-managed Notion OAuth state is never committed, logged, copied into `.env`, or deployed to an OpenClaw gateway.
+
+## Optional Unattended Synchronization Contract
+
+- `core.notion_sync` is retained but is not required for normal Orca-assisted publishing. Enable it only after the owner approves an unattended or scheduled use case.
+- The adapter is execution-context neutral. It never imports or calls `core.logbook` and does not decide whether its invocation is runtime work.
+- When a designated company-agent runtime invokes the adapter, that runtime caller records the logical task outcome. Scheduled invocations use `core/logbook/cron_wrapper.sh`; supervised manual use relies on Git and Notion history.
+- Only `curriculum/**/*.md` participates in optional automated synchronization.
 - `curriculum/notion-map.json` tracks local paths and Notion page IDs. Ignored runtime state tracks the last local and remote SHA-256 hashes.
 - `status`, `bootstrap --from git`, and `sync` are preview-only unless `--apply` is present.
 - Git-only changes push, Notion-only changes pull, and concurrent changes stop as conflicts without writes.
 - Missing local files and unmapped pages stop normal synchronization. Remote page deletion is never automatic.
 - The adapter invokes the official `ntn pages get/create/edit` commands and contains no custom Markdown converter.
+- Optional automation credentials may be provided only to the AX Education environment.
 
 ## Current Verification Gate
 
