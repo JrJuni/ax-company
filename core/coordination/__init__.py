@@ -11,6 +11,18 @@ from .contracts import (
     ResultStatus,
     is_authorized,
 )
+from .registry import (
+    MAX_TASK_RETRIES,
+    CaseState,
+    CoordinationRegistry,
+    DeadlineError,
+    DuplicateRecordError,
+    InvalidTransitionError,
+    RecordNotFoundError,
+    RegistryError,
+    RetryLimitError,
+    TaskState,
+)
 
 __all__ = [
     "ActorIdentity",
@@ -22,4 +34,14 @@ __all__ = [
     "ResultEnvelope",
     "ResultStatus",
     "is_authorized",
+    "MAX_TASK_RETRIES",
+    "CaseState",
+    "CoordinationRegistry",
+    "DeadlineError",
+    "DuplicateRecordError",
+    "InvalidTransitionError",
+    "RecordNotFoundError",
+    "RegistryError",
+    "RetryLimitError",
+    "TaskState",
 ]
