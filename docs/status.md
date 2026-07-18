@@ -34,6 +34,29 @@ Unverified or deferred:
 - Page-specific write permission remains to be proven by a reversible owner-approved edit.
 - The optional `ntn` synchronization path remains locally tested but has not been executed against Notion.
 
+### AI-assisted branch and review guide
+
+Completed:
+
+- Added an advisory target workflow that isolates AI drafts on `feature/ai-generated/...` branches and transfers only accepted commits to separately based `feature/refined/...` branches.
+- Defined `main`, `develop`, refined-to-develop squash merges, develop-to-main release merge commits, and the reviewed hotfix exception.
+- Documented human accountability, AI provenance fields, required verification evidence, history handling, secret checks, and rollback records for refined pull requests.
+- Added a future enforcement checklist for branch rulesets, pull request requirements, human approval, required status checks, stale approval handling, conversation resolution, force-push blocking, and optional `CODEOWNERS`.
+- Based the recommendations on official Git workflow and GitHub documentation for protected branches, AI agent use, rulesets, and code owners.
+
+Verification:
+
+- Branch-role and promotion-path consistency review -> passed.
+- Local Markdown link audit -> passed.
+- ASCII scan of changed English source files -> passed.
+- `git diff --check` -> passed.
+- `git status --short` -> only the new guide, documentation map, and status record changed before required task logging.
+
+Unverified or deferred:
+
+- The shared `origin/develop` integration branch now exists, but the documented GitHub protections remain a target model.
+- No ruleset, required review, status check, `CODEOWNERS`, deployment, or pull request was created by this slice.
+
 ## Previous Update - 2026-07-17
 
 ### OpenClaw runtime and Notion curriculum synchronization
