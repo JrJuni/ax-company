@@ -13,6 +13,20 @@ This document records durable runtime contracts and the minimum verification gat
 
 ## Logbook Contract
 
+The logbook is a runtime audit module for tracing the input boundary, output boundary, and outcome of work performed by company-defined agent identities in a designated company-agent runtime. It is not a transcript recorder or a repository development journal.
+
+- A designated company-agent runtime is an operational service, gateway, worker, or scheduled-job environment provisioned to run a company-defined agent identity. The contract does not depend on OpenClaw, Hermes, LangChain, or any other agent framework.
+- Runtime designation is an explicit deployment or operations decision. A process does not enter scope merely because an operator invokes it, an agent performs it, or a task is labeled as runtime work.
+- One terminal record represents one completed logical runtime task.
+- `input_digest` and `output_digest` store a reproducible summary or hash of the task boundaries. They do not store raw prompts, responses, hidden reasoning, secrets, or sensitive source text.
+- Chat turns, individual tool calls, shell commands, and intermediate steps are not separate logbook records.
+- The contract applies to company-defined agent identities operating inside designated company-agent runtimes and to their scheduled tasks wrapped by `core/logbook/cron_wrapper.sh`.
+- Identities with shared-logbook access use `core.logbook`. Rookie follows the same logical-task boundary through an operator-provided isolated logging surface and does not receive shared-database credentials.
+- All development-stage work is excluded, including source-worktree maintenance, local verification, reviews, CI, branch operations, commits, and pull requests performed by coding agents or developer tools. Git, pull-request records, and test evidence track that work.
+- `AX_LOGBOOK_DB` selects a database path; it does not designate a runtime or change this scope boundary.
+- `log()` is a low-level writer and does not detect execution context. Callers outside a designated company-agent runtime must not write to the company runtime database.
+- Tests of this module use an explicit temporary database or fixture and never use the company runtime database.
+
 The SQLite schema stores:
 
 ```text
@@ -22,10 +36,10 @@ status(success|fail|escalated), error
 
 Public functions:
 
-- `log(agent, skill, task_id, action, ...)` writes one SQLite record and optionally appends the same record to JSONL.
+- `log(agent, skill, task_id, action, ...)` writes one company-agent runtime record and optionally appends the same record to JSONL.
 - `query(since, agent=None, status=None)` returns matching records ordered by timestamp and insertion order.
 - Invalid statuses raise `ValueError` before a record is written.
-- Digest fields contain summaries or hashes, not sensitive source text.
+- Digest fields contain summaries or hashes, not raw runtime input or output.
 
 ## Scheduled-task Contract
 
@@ -54,6 +68,8 @@ Public functions:
 ## Optional Unattended Synchronization Contract
 
 - `core.notion_sync` is retained but is not required for normal Orca-assisted publishing. Enable it only after the owner approves an unattended or scheduled use case.
+- The adapter is execution-context neutral. It never imports or calls `core.logbook` and does not decide whether its invocation is runtime work.
+- When a designated company-agent runtime invokes the adapter, that runtime caller records the logical task outcome. Scheduled invocations use `core/logbook/cron_wrapper.sh`; supervised manual use relies on Git and Notion history.
 - Only `curriculum/**/*.md` participates in optional automated synchronization.
 - `curriculum/notion-map.json` tracks local paths and Notion page IDs. Ignored runtime state tracks the last local and remote SHA-256 hashes.
 - `status`, `bootstrap --from git`, and `sync` are preview-only unless `--apply` is present.

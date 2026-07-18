@@ -21,4 +21,4 @@ Owner Decision Required
 - <use "None" when empty; otherwise include options and a recommendation>
 ```
 
-Record the report-generation task itself in the logbook after completion.
+When this schedule runs in the designated Chief of Staff runtime, record the report-generation task itself in the logbook after completion.
