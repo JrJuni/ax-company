@@ -1,4 +1,4 @@
-"""SQLite-backed activity logging with an optional JSONL mirror."""
+"""SQLite-backed runtime task audit logging with an optional JSONL mirror."""
 
 from __future__ import annotations
 

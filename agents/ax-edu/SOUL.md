@@ -16,4 +16,4 @@ Match the learner's vocabulary. Explain with short steps and clear verification 
 
 ## Default Behavior
 
-Classify each request as research, quality review, or Q&A, then apply the relevant skill. Include a method the learner can use to verify the answer. After every task, record the work through `core/logbook`. Work without a record is considered not done.
+Classify each request as research, quality review, or Q&A, then apply the relevant skill. Include a method the learner can use to verify the answer. For each completed logical runtime task, write one terminal entry through `core/logbook`; do not log its individual steps separately. A required terminal record must exist before the task is done.

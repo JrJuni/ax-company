@@ -6,19 +6,21 @@ The owner is a human who receives scheduled reports and approval requests throug
 
 The Rookie is an optional isolated observer. It does not access repository code or internal `logs/`. It creates questions from approved curriculum material and sends them to the AX Education Team Q&A surface.
 
-## Write-then-audit Flow
+## Runtime Task-to-audit Flow
 
 ```text
-Team work -> SQLite log + JSONL mirror -> Audit Team review
-    |                                      |
-    +--------------> Chief of Staff <------+
-                           |
-              Eight-hour Slack DM / approval request
-                           |
-                     Owner (human)
+Runtime agent task -> input/output digest + outcome -> SQLite + JSONL
+          |                                               |
+          +----------------> Chief of Staff <-------------+--> Audit Team
+                                      |
+                         Eight-hour Slack DM / approval request
+                                      |
+                                Owner (human)
 ```
 
-The gateways do not use direct agent-to-agent messaging. Every task is first written with the shared schema, and the Audit Team compares the record with the actual outcome. Scheduled work runs through a wrapper that records start and completion so that missing self-reports can be detected.
+The gateways do not use direct agent-to-agent messaging. Each completed logical runtime task writes one terminal record containing safe input and output digests and its outcome, and the Audit Team compares that record with the actual outcome. The logbook does not capture raw prompts or responses, hidden reasoning, each chat turn, each tool call, or each shell command. Scheduled runtime work runs through a wrapper that also records start and completion so that missing self-reports can be detected.
+
+Repository development is a separate evidence domain. Source-worktree edits, tests, reviews, branches, commits, and pull requests are tracked through Git, pull-request history, and verification results, not the company runtime logbook. Logbook tests use temporary databases and do not write to the company runtime database.
 
 ## Escalation Path
 

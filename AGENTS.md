@@ -1,12 +1,16 @@
 # Company-wide Agent Operating Rules
 
-## Required Logging
+## Runtime Logbook
 
-- Record every completed task immediately with `core.logbook.logbook.log`.
+- `core.logbook` is the audit trail for AI agent input, output, and outcomes while company agents operate through a deployed or operator-invoked runtime. It is not a repository development journal.
+- Record one terminal entry for each completed logical runtime task with `core.logbook.logbook.log`.
 - Use the fields `ts`, `agent`, `skill`, `task_id`, `action`, `input_digest`, `output_digest`, `status`, and `error`.
-- Work without a log record is considered not done.
-- Store a reproducible summary or hash in digest fields instead of sensitive source text.
-- Run cron and scheduled tasks through `core/logbook/cron_wrapper.sh` so that the system records task start and completion independently of the agent.
+- A log entry represents the task boundary and result. Do not record chat turns, hidden reasoning, individual tool calls, shell commands, or intermediate development steps as separate entries.
+- Store a reproducible summary or hash in digest fields instead of raw prompts, responses, sensitive source text, or secrets.
+- Runtime work that requires a log entry is considered incomplete until its terminal entry is written.
+- Repository maintenance performed in a source worktree, including code or documentation edits, local tests, linting, reviews, branch operations, commits, and pull requests, is outside the runtime logbook. Use Git, pull-request records, and test evidence for development provenance.
+- Logbook tests must use an explicit temporary database or fixture and must not write test or development activity to the company runtime logbook.
+- Run runtime cron and scheduled tasks through `core/logbook/cron_wrapper.sh` so that the system records task start and completion independently of the agent.
 
 ## Escalation
 
