@@ -1,0 +1,27 @@
+{
+  "id": "thin-observe",
+  "name": "Thin Observe",
+  "description": "Records sanitized OpenClaw message and agent lifecycle telemetry",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["agent", "dbPath", "fallbackPath"],
+    "properties": {
+      "agent": {
+        "type": "string",
+        "minLength": 1
+      },
+      "dbPath": {
+        "type": "string",
+        "minLength": 1
+      },
+      "fallbackPath": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
