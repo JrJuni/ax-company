@@ -4,6 +4,36 @@ This file records the latest completed slices and their verification evidence. R
 
 ## Latest Update - 2026-07-19
 
+### Coordination and observability documentation alignment
+
+Completed:
+
+- Separated the terminal runtime Logbook, ongoing coordination Registry, and thin gateway telemetry into three explicit evidence planes.
+- Clarified across company rules, Chief of Staff, Audit, current architecture, baseline, and component documentation that Registry and thin telemetry are implemented but inactive.
+- Recorded that the current deployment helper does not provision a callable Logbook interface, Registry database, thin-observe plugin, telemetry paths, or telemetry secrets.
+- Replaced stale agent-to-agent log wording with current runtime task-record scope and prohibited Chief of Staff and Audit from inferring unavailable gateway or delivery evidence.
+- Defined the target owner-request trace from case/task creation through structured command/result correlation, final owner-facing return, delivery state, and case closure.
+- Updated the English architecture and Korean companion together, plus the repository overview, documentation map, target architecture, and thin-observe README.
+
+Operational effect:
+
+- Documentation and agent instructions changed; runtime code, gateway templates, deployment scripts, environment templates, databases, processes, Slack, and external services did not change.
+- Direct gateway-to-gateway messaging remains disabled. Current gateways still have no Registry or thin-telemetry interface.
+
+Verification:
+
+- `python -m pytest core/tests/ -q` -> 60 passed.
+- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 11 passed on local Node v24.12.0, below the supported runtime floor.
+- Git-blob Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
+- English-source ASCII scan -> passed; Korean content remains limited to `AGENTS.ko.md` and `docs/architecture.ko.md`.
+- Local Markdown link audit and `git diff --check` -> passed.
+
+Unverified or deferred:
+
+- Live Logbook writes, Registry activation, plugin loading, supported-Node execution, OpenClaw runtime inspection, telemetry correlation, retention, querying, and owner-delivery acknowledgement remain unverified.
+
+## Previous Update - 2026-07-19
+
 ### Coordination Registry and correlation
 
 Completed:

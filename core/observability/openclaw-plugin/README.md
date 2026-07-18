@@ -2,6 +2,8 @@
 
 This hook-only plugin records sanitized evidence that an OpenClaw gateway received a message, ended an agent run, or attempted an outbound delivery. It does not query telemetry, change message behavior, call tools, or write `core.logbook`.
 
+The plugin is implemented and locally tested but inactive. No current OpenClaw template loads it, `infra/deploy.sh` does not copy it, and no repository deployment step creates its database, fallback file, or digest key.
+
 ## Runtime Boundary
 
 ```text
@@ -25,10 +27,22 @@ Plugin config requires:
 
 The plugin opens the database only when the first observed event arrives. It never stores raw message content, session keys, message IDs, or error strings. `case_id` and `task_id` remain null unless a future transport provides validated `metadata.axCoordination` values.
 
+## Evidence Boundary
+
+| Evidence | What it can show | What it cannot show |
+|---|---|---|
+| `message_received` | A configured gateway observed an inbound hook event | That a logical task was accepted or completed |
+| `agent_end` | A run ended, its hook outcome, and its duration | That the answer was delivered or approved |
+| `message_sent` | An outbound payload reported success or failure | That the user read, accepted, or acted on it |
+
+Where OpenClaw provides `runId`, inbound and agent-end rows can correlate exactly. Outbound rows may use a shared message digest or session digest when no run ID exists. Session correlation does not fully distinguish concurrent turns, and the plugin never invents a run ID. A telemetry row does not replace Registry state or the one terminal logical-task entry in `core.logbook`.
+
+Validated future `case_id` and `task_id` metadata can connect telemetry to coordination records. Until a transport propagates those values, the plugin cannot provide an end-to-end owner-request trace.
+
 ## Local Verification
 
 ```bash
 node --test core/observability/openclaw-plugin/tests/*.test.js
 ```
 
-Real plugin loading and gateway behavior require a supported Node version and an installed OpenClaw runtime. Gateway configuration, deployment, restart, telemetry reads, retention, and alerting belong to later slices.
+Real plugin loading and gateway behavior require a supported Node version and an installed OpenClaw runtime. Gateway configuration, deployment, restart, telemetry reads, retention, alerting, and automatic cleanup belong to later slices.
