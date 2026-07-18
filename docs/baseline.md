@@ -68,6 +68,8 @@ Public functions:
 ## Optional Unattended Synchronization Contract
 
 - `core.notion_sync` is retained but is not required for normal Orca-assisted publishing. Enable it only after the owner approves an unattended or scheduled use case.
+- The adapter is execution-context neutral. It never imports or calls `core.logbook` and does not decide whether its invocation is runtime work.
+- When a designated company-agent runtime invokes the adapter, that runtime caller records the logical task outcome. Scheduled invocations use `core/logbook/cron_wrapper.sh`; supervised manual use relies on Git and Notion history.
 - Only `curriculum/**/*.md` participates in optional automated synchronization.
 - `curriculum/notion-map.json` tracks local paths and Notion page IDs. Ignored runtime state tracks the last local and remote SHA-256 hashes.
 - `status`, `bootstrap --from git`, and `sync` are preview-only unless `--apply` is present.

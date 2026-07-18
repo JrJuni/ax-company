@@ -1,11 +1,9 @@
-"""Command-line interface for preview-first curriculum synchronization."""
+"""Context-neutral CLI for preview-first curriculum synchronization."""
 
 from __future__ import annotations
 
 import argparse
 import sys
-
-from core.logbook.logbook import log
 
 from .sync import (
     Change,
@@ -39,7 +37,6 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     client = NtnClient()
     applying = bool(getattr(args, "apply", False))
-    task_id = f"notion-{args.command}"
     try:
         if args.command == "bootstrap":
             plans = build_bootstrap_plan()
@@ -56,32 +53,12 @@ def main(argv: list[str] | None = None) -> int:
         blocked = sum(
             plan.change in {Change.BOOTSTRAP_REQUIRED, Change.MISSING_LOCAL} for plan in plans
         )
-        if applying:
-            log(
-                agent="ax-edu",
-                skill="notion-sync",
-                task_id=task_id,
-                action=args.command,
-                input_digest=f"pages={len(plans)}",
-                output_digest=f"applied={len(plans)} conflicts={conflicts} blocked={blocked}",
-            )
         if conflicts:
             return 2
         if blocked:
             return 3
         return 0
     except SyncError as exc:
-        if applying:
-            log(
-                agent="ax-edu",
-                skill="notion-sync",
-                task_id=task_id,
-                action=args.command,
-                input_digest="apply_requested",
-                output_digest="apply_failed",
-                status="fail",
-                error="Notion synchronization failed; see process stderr",
-            )
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

@@ -5,6 +5,7 @@
 - `core.logbook`은 회사에서 정의한 에이전트 identity가 지정 회사 에이전트 런타임에서 운영될 때 생성하는 입력, 출력, 결과를 추적하는 감사 기록이다. 저장소 개발 일지가 아니다.
 - 지정 회사 에이전트 런타임은 회사에서 정의한 에이전트 identity를 운영 목적으로 실행하도록 프로비저닝한 service, gateway, worker 또는 예약 작업 환경이다. 이 정의는 에이전트 프레임워크와 무관하다.
 - 로그 범위는 지정된 운영 실행 컨텍스트로 결정한다. 프레임워크 선택, 작업 이름, 운영자의 호출만으로는 런타임 작업이 되지 않는다.
+- 실행 컨텍스트에 중립적인 integration adapter는 런타임 지정 여부를 추측하거나 호출자를 대신해 런타임 로그북을 작성하지 않는다. 지정 회사 에이전트 런타임이 이런 adapter를 호출하면 런타임 호출자가 최종 기록 1건을 책임진다.
 - 공유 로그북 접근 권한이 있는 identity는 `core.logbook`을 사용하고, 격리된 Rookie는 같은 작업 경계 계약을 운영자가 제공한 logging surface에서 따른다.
 - 공유 로그북 접근 권한이 있는 identity는 완료된 논리적 런타임 작업마다 `core.logbook.logbook.log`로 최종 기록 1건을 남긴다.
 - 기록 필드는 `ts`, `agent`, `skill`, `task_id`, `action`, `input_digest`, `output_digest`, `status`, `error`를 따른다.

@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+import core.notion_sync.__main__ as cli
 import core.notion_sync.sync as sync
 from core.notion_sync.sync import Change, PagePlan, SyncError
 
@@ -199,3 +200,31 @@ def test_bootstrap_persists_page_ids_and_is_repeatable(sync_repo, monkeypatch):
     assert len(client.created) == 1
     assert len(client.edited) == 1
     assert state_path.exists()
+
+
+def test_cli_apply_does_not_write_runtime_logbook(tmp_path, monkeypatch):
+    runtime_db = tmp_path / "activity.db"
+    monkeypatch.setenv("AX_LOGBOOK_DB", str(runtime_db))
+    monkeypatch.setattr(cli, "NtnClient", lambda: object())
+    monkeypatch.setattr(cli, "build_sync_plan", lambda client: [])
+    monkeypatch.setattr(cli, "apply_sync", lambda plans, client: None)
+
+    assert cli.main(["sync", "--apply"]) == 0
+    assert not runtime_db.exists()
+
+
+def test_cli_apply_failure_does_not_write_runtime_logbook(
+    tmp_path, monkeypatch, capsys
+):
+    runtime_db = tmp_path / "activity.db"
+    monkeypatch.setenv("AX_LOGBOOK_DB", str(runtime_db))
+    monkeypatch.setattr(cli, "NtnClient", lambda: object())
+
+    def fail(_client):
+        raise SyncError("notion unavailable")
+
+    monkeypatch.setattr(cli, "build_sync_plan", fail)
+
+    assert cli.main(["sync", "--apply"]) == 1
+    assert "notion unavailable" in capsys.readouterr().err
+    assert not runtime_db.exists()

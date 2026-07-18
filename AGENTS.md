@@ -5,6 +5,7 @@
 - `core.logbook` is the audit trail for input, output, and outcomes produced while company-defined agent identities operate in a designated company-agent runtime. It is not a repository development journal.
 - A designated company-agent runtime is an operational service, gateway, worker, or scheduled-job environment provisioned to run a company-defined agent identity. The definition is independent of the agent framework.
 - The designated operational execution context determines scope. A framework choice, task label, or operator invocation alone does not make work runtime activity.
+- A context-neutral integration adapter must not infer runtime designation or write to the runtime logbook on its caller's behalf. When a designated company-agent runtime invokes such an adapter, the runtime caller owns the single terminal log entry.
 - Identities with shared-logbook access use `core.logbook`; the isolated Rookie follows the same task-boundary contract through its operator-provided logging surface.
 - For identities with shared-logbook access, record one terminal entry for each completed logical runtime task with `core.logbook.logbook.log`.
 - Use the fields `ts`, `agent`, `skill`, `task_id`, `action`, `input_digest`, `output_digest`, `status`, and `error`.

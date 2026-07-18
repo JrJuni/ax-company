@@ -4,6 +4,20 @@ This file records the latest completed slices and their verification evidence. R
 
 ## Latest Update - 2026-07-18
 
+### Notion adapter audit boundary
+
+Completed:
+
+- Made `core.notion_sync` execution-context neutral and removed its direct dependency on `core.logbook`.
+- Preserved preview, apply, conflict, blocked-plan, and error exit behavior while preventing manual or development use from writing the company runtime database.
+- Assigned runtime audit ownership to the designated company-agent runtime caller and scheduled audit ownership to `core/logbook/cron_wrapper.sh`.
+- Aligned the company rules, baseline, English and Korean architecture guides, and AX Education Notion skill with the caller-owned audit boundary.
+
+Verification:
+
+- `python -m pytest core/tests/test_notion_sync.py -q` -> 12 passed.
+- `python -m pytest core/tests -q` -> 18 passed.
+
 ### Runtime logbook scope
 
 Completed:
