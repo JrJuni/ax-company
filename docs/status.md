@@ -2,7 +2,128 @@
 
 This file records the latest completed slices and their verification evidence. Read the newest entry first. Older entries are retained for traceability and should be searched by date, topic, or file path instead of loaded wholesale.
 
-## Latest Update - 2026-07-18
+## Latest Update - 2026-07-19
+
+### Coordination and observability documentation alignment
+
+Completed:
+
+- Separated the terminal runtime Logbook, ongoing coordination Registry, and thin gateway telemetry into three explicit evidence planes.
+- Clarified across company rules, Chief of Staff, Audit, current architecture, baseline, and component documentation that Registry and thin telemetry are implemented but inactive.
+- Recorded that the current deployment helper does not provision a callable Logbook interface, Registry database, thin-observe plugin, telemetry paths, or telemetry secrets.
+- Replaced stale agent-to-agent log wording with current runtime task-record scope and prohibited Chief of Staff and Audit from inferring unavailable gateway or delivery evidence.
+- Defined the target owner-request trace from case/task creation through structured command/result correlation, final owner-facing return, delivery state, and case closure.
+- Updated the English architecture and Korean companion together, plus the repository overview, documentation map, target architecture, and thin-observe README.
+
+Operational effect:
+
+- Documentation and agent instructions changed; runtime code, gateway templates, deployment scripts, environment templates, databases, processes, Slack, and external services did not change.
+- Direct gateway-to-gateway messaging remains disabled. Current gateways still have no Registry or thin-telemetry interface.
+
+Verification:
+
+- `python -m pytest core/tests/ -q` -> 60 passed.
+- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 12 passed on local Node v24.12.0, below the supported runtime floor.
+- Git-blob Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
+- English-source ASCII scan -> passed; Korean content remains limited to `AGENTS.ko.md` and `docs/architecture.ko.md`.
+- Local Markdown link audit and `git diff --check` -> passed.
+
+Unverified or deferred:
+
+- Live Logbook writes, Registry activation, plugin loading, supported-Node execution, OpenClaw runtime inspection, telemetry correlation, retention, querying, and owner-delivery acknowledgement remain unverified.
+
+## Previous Update - 2026-07-19
+
+### Coordination Registry and correlation
+
+Completed:
+
+- Added an explicit SQLite Registry for ongoing case and task state without changing the terminal runtime Logbook contract.
+- Added deterministic caller-provided IDs, actor assignment, controlled case and task transitions, owner-waiting state, final delivery state, and parent-task references.
+- Added unique opaque correlation targets and deduplication keys with lookup APIs; no Slack message content is stored.
+- Added timezone-aware deadlines, due-time enforcement, backward-time rejection, and an explicit maximum of two failed-task retries.
+- Added schema version protection, foreign keys, transactional state updates, and shared-database access from separate Registry instances.
+- Kept Slack transport, automatic timeout scheduling, gateway wiring, runtime database creation, and agent dispatch out of scope.
+
+Verification:
+
+- `python -m pytest core/tests/test_coordination_registry.py -q` -> 21 passed.
+- `python -m pytest core/tests/ -q` -> 60 passed.
+- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 12 passed on local Node v24.12.0, with the previously documented supported-runtime limitation unchanged.
+- Git-blob Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
+- Changed English-source ASCII scan, trailing-whitespace scan, and `git diff --check` -> passed.
+
+## Previous Update - 2026-07-19
+
+### Thin observability plugin module
+
+Completed:
+
+- Added a dependency-free OpenClaw hook plugin module for `message_received`, `agent_end`, and `message_sent` events.
+- Added a separate versioned SQLite telemetry schema without changing `core.logbook` or its terminal-task contract.
+- Protected content, session, message, and error values with shared-key HMAC-SHA256 and retained only opaque runtime and coordination identifiers.
+- Added short-lock WAL writes, lazy database initialization, owner-only file handling, sanitized per-gateway fallback, and fail-open hook behavior.
+- Added exact run correlation where OpenClaw provides `runId`, message-digest correlation across gateways, and session-digest fallback without inventing outbound run IDs.
+
+Verification:
+
+- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 12 passed on local Node v24.12.0.
+- JavaScript syntax and plugin JSON parsing -> passed.
+- `python -m pytest core/tests -q` -> 39 passed.
+- Git-blob Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
+- English-source ASCII scan and `git diff --check` -> passed.
+
+Unverified or deferred:
+
+- The local Node v24.12.0 is below the plugin's supported Node v24.15.0 minimum, so the unit results do not prove supported-runtime compatibility.
+- OpenClaw is not installed locally; manifest loading, hook registration through the real SDK, and `plugins inspect --runtime` remain unverified.
+- POSIX `0600` enforcement is implemented but cannot be proven from the Windows filesystem mode bits used by the local tests.
+- No gateway template, deployment script, runtime database, Slack message, or gateway process was changed or started.
+
+## Previous Update - 2026-07-19
+
+### Coordination contracts
+
+Completed:
+
+- Added immutable actor identities with generic roles and a deny-by-default authority matrix.
+- Added typed command and result envelopes with case/task correlation, safe references, explicit task outcomes, and serialization-safe output.
+- Kept external users outside the privileged coordination boundary and limited a generic external surface to structured requests and escalation.
+- Kept the module side-effect free: no Registry persistence, Slack transport, runtime logbook writes, or active agent-to-agent messaging.
+
+Verification:
+
+- `python -m pytest core/tests/test_coordination.py -q` -> 21 passed.
+- `python -m pytest core/tests -q` -> 39 passed.
+- English-source ASCII scan -> passed.
+- `git diff --check` -> passed.
+
+## Previous Update - 2026-07-19
+
+### Target orchestration architecture decision
+
+Completed documentation decision:
+
+- Defined the future responsibility split between Owner, Chief of Staff, AX Education, Audit, Front Desk, and Rookie.
+- Separated ongoing case and task state from terminal runtime audit records.
+- Defined Quality Gate as a stateless evaluation responsibility and Front Desk memory as a controlled derivative of approved knowledge.
+- Recorded the intended implementation order, including the previously omitted AX vertical slice.
+- Added repository rules that prevent target documents from being mistaken for active runtime contracts.
+
+Not implemented or operationally verified:
+
+- No case/task registry, command/result protocol, Slack bot-to-bot transport, Front Desk runtime, managed memory, or Quality Gate was added.
+- Current gateway messaging restrictions, agent rules, baseline contracts, code, and deployment configuration remain unchanged.
+- Every target capability requires a separate approved implementation slice before it can become active behavior.
+
+Verification:
+
+- Local Markdown link audit -> passed.
+- English-source ASCII and Korean-file boundary scans -> passed.
+- Current-versus-target contract review -> passed.
+- `git diff --check` -> passed.
+
+## Previous Update - 2026-07-18
 
 ### Notion adapter audit boundary
 

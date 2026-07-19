@@ -4,8 +4,8 @@ This document records durable runtime contracts and the minimum verification gat
 
 ## Runtime Boundary
 
-- OpenClaw is installed outside this repository. Each active agent uses an isolated state directory, workspace, gateway port, Slack app, and OpenAI OAuth login.
-- This repository contains personas, skills, prompts, configuration templates, curriculum outlines, deployment helpers, and the shared logbook.
+- OpenClaw is installed outside this repository. The deployment model assigns each agent an isolated state directory, workspace, gateway port, Slack app, and OpenAI OAuth login; live server state is not inferred from repository configuration.
+- This repository contains personas, skills, prompts, configuration templates, curriculum outlines, deployment helpers, the shared Logbook, a coordination Registry, and a thin gateway-observability plugin.
 - Runtime Python code uses only the standard library.
 - Secrets exist only in an uncommitted `.env` file and must not appear in logs, prompts, tests, or committed configuration.
 - OpenAI OAuth credentials remain in OpenClaw state directories and are never deployed from this repository.
@@ -41,6 +41,45 @@ Public functions:
 - Invalid statuses raise `ValueError` before a record is written.
 - Digest fields contain summaries or hashes, not raw runtime input or output.
 
+## Coordination Contract
+
+`core.coordination` provides typed boundaries and an explicit SQLite Registry for future company-agent coordination. It does not send Slack messages, write the runtime logbook, or activate agent-to-agent transport. No current gateway opens or depends on the Registry.
+
+- `ActorIdentity` combines a stable actor ID with one generic `ActorRole`.
+- `is_authorized(sender, authority, recipient)` applies a fixed deny-by-default role, authority, and recipient matrix.
+- `CommandEnvelope` carries case and task IDs, sender, recipient, action, authority, reply expectation, correlation target, and an optional safe payload reference.
+- `ResultEnvelope` carries the corresponding result authority and task outcome separately from transport delivery state.
+- Contract objects are immutable and expose `to_dict()` values containing only serialization-safe primitives.
+- Structurally invalid envelopes raise `ContractError`; disallowed routes raise `AuthorizationError`.
+- External users have no direct authority at the internal coordination boundary. A separately isolated external surface may only request work or escalate to Chief of Staff and receive relayed results.
+- `CoordinationRegistry(db_path)` requires an explicit persistent filesystem path and never selects a database from environment state.
+- Callers provide deterministic case and task IDs. The Registry stores assignment, timezone-aware deadlines, opaque correlation targets, and unique deduplication keys without storing Slack message content.
+- Cases use the controlled path from `received` through triage, agent or owner waiting, evaluation, delivery, and a terminal outcome. Tasks use controlled create, dispatch, running, outcome, timeout, and cancellation states.
+- `assign_case()` and `assign_task()` update non-terminal ownership. ID, correlation, and deduplication lookups return the current record.
+- `transition_case()` and `transition_task()` reject disallowed transitions, timestamps that move backward, and timeout before a stored deadline. Records without a deadline cannot time out.
+- `retry_task()` is the only path from a failed task back to `dispatched` and permits at most two retries.
+- SQLite schema version 1 uses foreign keys, unique ID/correlation/deduplication constraints, a five-second busy timeout, and immediate write transactions for state changes.
+- Registry records are ongoing operational state and remain separate from terminal `core.logbook` audit records.
+- Slack transport, automatic timeout scheduling, runtime database deployment, and gateway activation remain outside this contract.
+
+## Thin Telemetry Contract
+
+`core/observability/openclaw-plugin` is a hook-only OpenClaw plugin that observes gateway lifecycle events without changing message behavior or writing `core.logbook`.
+
+- The plugin handles `message_received`, `agent_end`, and `message_sent` and writes one row per observed hook payload. Split outbound payloads remain separate rows.
+- SQLite schema version 1 stores `ts`, `event_type`, `agent`, `outcome`, `run_id`, `session_digest`, `trace_id`, `message_digest`, `case_id`, `task_id`, `content_digest`, `duration_ms`, and `error_digest`.
+- Raw message content, final assistant text, session keys, message IDs, and error strings are never stored. Sensitive values use HMAC-SHA256 with `AX_TELEMETRY_DIGEST_KEY`.
+- The digest key must contain at least 32 characters and remain only in trusted gateway runtime environments. Participating gateways require the same key for correlatable digests.
+- `agent`, `dbPath`, and `fallbackPath` are explicit plugin configuration. Database and fallback paths must be absolute, and each gateway requires its own fallback path.
+- Where OpenClaw supplies `runId`, inbound and agent-end events can correlate exactly. Outbound correlation may use message or session digests; session correlation cannot fully distinguish concurrent turns, and the plugin never invents a run ID.
+- Validated `metadata.axCoordination` may supply `case_id` and `task_id`. Without future transport metadata, those fields remain null.
+- Unknown assistant message shapes produce a fixed warning and a null content digest without serializing the unknown value.
+- SQLite uses WAL, `synchronous=NORMAL`, a 250 ms busy timeout, and lazy initialization. New database and fallback files are restricted to owner access where the host supports POSIX mode bits. Hook failures do not propagate to message handling; database failure uses a sanitized per-gateway fallback when possible.
+- The supported runtime is Node 22.22.3+ or Node 24.15+ with OpenClaw 2026.6.6+.
+- Telemetry is observational. It does not prove logical-task success, final delivery acknowledgement, Registry closure, or owner acceptance and does not replace the terminal Logbook entry.
+- Query APIs, retention, cleanup, analysis, alerting, dashboards, tool hooks, gateway configuration, deployment, and restart are outside this contract.
+- No current template loads the plugin and `infra/deploy.sh` does not copy it. The module is implemented but inactive.
+
 ## Scheduled-task Contract
 
 - Scheduled commands run through `core/logbook/cron_wrapper.sh`.
@@ -57,6 +96,7 @@ Public functions:
 - Each template becomes the instance's `openclaw.json`, is validated, and its gateway is restarted.
 - `--no-restart` supports the first sync before manual OAuth; a later normal deployment restarts the gateway.
 - Deployment requires an existing OpenClaw CLI. It does not install OpenClaw, perform OAuth, create Slack apps, or configure Notion.
+- Deployment does not copy `core` modules, provision a callable Logbook interface, create a Registry database, load thin-observe, or create telemetry secrets and paths.
 
 ## Notion Publishing Contract
 
@@ -84,15 +124,17 @@ Run from the repository root:
 
 ```bash
 python -m pytest core/tests/ -q
+node --test core/observability/openclaw-plugin/tests/*.test.js
 bash -n infra/deploy.sh
 bash -n core/logbook/cron_wrapper.sh
 git diff --check
 ```
 
-Current baseline on 2026-07-17:
+Current baseline on 2026-07-19:
 
 ```text
-pytest: 16 passed
+pytest: 60 passed
+thin-observe node tests: 12 passed on Node v24.12.0 below the supported runtime floor
 deploy.sh syntax: passed
 cron_wrapper.sh syntax: passed
 local Markdown links: passed

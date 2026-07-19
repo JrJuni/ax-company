@@ -16,6 +16,15 @@
 - Logbook tests must use an explicit temporary database or fixture and must not write test or development activity to the company runtime logbook.
 - Run cron and scheduled tasks belonging to a designated company-agent runtime through `core/logbook/cron_wrapper.sh` so that the system records task start and completion independently of the agent.
 
+## Coordination and Observability Boundaries
+
+- The runtime logbook, coordination Registry, and gateway telemetry are separate evidence planes. Do not use one as proof of a fact owned by another.
+- The logbook records one terminal logical-task outcome. The Registry stores ongoing case and task state. Thin telemetry observes gateway receipt, run completion, and outbound delivery attempts.
+- Repository code for `core.coordination` and `core/observability/openclaw-plugin` does not make either capability active. A runtime may rely on them only after explicit configuration, deployment, and runtime verification.
+- Current gateways do not use direct agent-to-agent transport and do not have Registry or thin-telemetry access. Runtime agents must not claim dispatch, receipt, execution, delivery, or owner acknowledgement from unavailable evidence.
+- Never store raw prompts, responses, Slack identifiers, session keys, message IDs, or error strings in coordination or telemetry records. Use validated opaque identifiers and keyed digests according to the module contract.
+- Telemetry is fail-open and observational. A telemetry row is not proof that a logical task succeeded, and a missing row is not by itself proof that the task failed.
+
 ## Escalation
 
 - Record the failure cause and retry within a safe scope.
@@ -63,6 +72,15 @@
 - Do not commit, push, open a pull request, deploy, or perform another external write unless the owner explicitly requests it.
 - Preview every Notion synchronization first. Only an explicit `--apply` may write repository curriculum files or Notion pages.
 - Address review feedback within the same slice and repeat its verification before requesting approval again.
+
+## Current and Target Documentation
+
+- Treat source code, executable tests, `docs/baseline.md`, and the verified current architecture as descriptions of active behavior.
+- Treat documents explicitly labeled as target architecture, roadmap, proposal, or future direction as non-operative design guidance.
+- A target document does not activate a runtime capability, permission, schema, transport, or agent responsibility.
+- Update active runtime rules and baseline contracts only in the same approved slice that implements and verifies the corresponding behavior.
+- In `docs/status.md`, distinguish completed documentation decisions from implemented and operationally verified capabilities.
+- When a module exists but is not wired into a runtime, describe it as implemented but inactive in active documents and runtime instructions.
 
 ## Language Policy
 
