@@ -134,7 +134,7 @@ Current baseline on 2026-07-19:
 
 ```text
 pytest: 60 passed
-thin-observe node tests: 11 passed on Node v24.12.0 below the supported runtime floor
+thin-observe node tests: 12 passed on Node v24.12.0 below the supported runtime floor
 deploy.sh syntax: passed
 cron_wrapper.sh syntax: passed
 local Markdown links: passed

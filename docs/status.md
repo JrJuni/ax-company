@@ -23,7 +23,7 @@ Operational effect:
 Verification:
 
 - `python -m pytest core/tests/ -q` -> 60 passed.
-- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 11 passed on local Node v24.12.0, below the supported runtime floor.
+- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 12 passed on local Node v24.12.0, below the supported runtime floor.
 - Git-blob Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
 - English-source ASCII scan -> passed; Korean content remains limited to `AGENTS.ko.md` and `docs/architecture.ko.md`.
 - Local Markdown link audit and `git diff --check` -> passed.
@@ -49,7 +49,7 @@ Verification:
 
 - `python -m pytest core/tests/test_coordination_registry.py -q` -> 21 passed.
 - `python -m pytest core/tests/ -q` -> 60 passed.
-- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 11 passed on local Node v24.12.0, with the previously documented supported-runtime limitation unchanged.
+- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 12 passed on local Node v24.12.0, with the previously documented supported-runtime limitation unchanged.
 - Git-blob Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.
 - Changed English-source ASCII scan, trailing-whitespace scan, and `git diff --check` -> passed.
 
@@ -67,7 +67,7 @@ Completed:
 
 Verification:
 
-- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 11 passed on local Node v24.12.0.
+- `node --test core/observability/openclaw-plugin/tests/*.test.js` -> 12 passed on local Node v24.12.0.
 - JavaScript syntax and plugin JSON parsing -> passed.
 - `python -m pytest core/tests -q` -> 39 passed.
 - Git-blob Bash syntax checks for `infra/deploy.sh` and `core/logbook/cron_wrapper.sh` -> passed.

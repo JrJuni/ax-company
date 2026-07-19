@@ -328,14 +328,21 @@ test("newer schema versions fail open into fallback", () => {
 });
 
 
-test("hook registration is lazy and handler failures do not propagate", () => {
+test("hook registration captures API config without relying on hook context", () => {
   const paths = fixturePaths();
   const handlers = new Map();
   const warnings = [];
   registerThinObserveHooks(
-    { on: (name, handler) => handlers.set(name, handler) },
     {
-      env: {},
+      on: (name, handler) => handlers.set(name, handler),
+      pluginConfig: {
+        agent: "ax-edu",
+        dbPath: paths.dbPath,
+        fallbackPath: paths.fallbackPath,
+      },
+    },
+    {
+      env: { [DIGEST_KEY_ENV]: DIGEST_KEY },
       now: () => new Date("2026-07-19T00:00:00.000Z"),
       warn: (message) => warnings.push(message),
     },
@@ -348,16 +355,36 @@ test("hook registration is lazy and handler failures do not propagate", () => {
   assert.equal(statSync(paths.root).isDirectory(), true);
   assert.equal(existsSync(paths.dbPath), false);
   assert.doesNotThrow(() =>
-    handlers.get("message_received")(
-      { content: "secret" },
-      {
-        pluginConfig: {
-          agent: "ax-edu",
-          dbPath: paths.dbPath,
-          fallbackPath: paths.fallbackPath,
-        },
+    handlers.get("message_received")({ content: "secret" }, {}),
+  );
+  assert.equal(existsSync(paths.dbPath), true);
+  assert.equal(rows(paths.dbPath).length, 1);
+  assert.deepEqual(warnings, []);
+});
+
+
+test("hook handler failures do not propagate", () => {
+  const paths = fixturePaths();
+  const handlers = new Map();
+  const warnings = [];
+  registerThinObserveHooks(
+    {
+      on: (name, handler) => handlers.set(name, handler),
+      pluginConfig: {
+        agent: "ax-edu",
+        dbPath: paths.dbPath,
+        fallbackPath: paths.fallbackPath,
       },
-    ),
+    },
+    {
+      env: {},
+      now: () => new Date("2026-07-19T00:00:00.000Z"),
+      warn: (message) => warnings.push(message),
+    },
+  );
+
+  assert.doesNotThrow(() =>
+    handlers.get("message_received")({ content: "secret" }, {}),
   );
   assert.equal(existsSync(paths.dbPath), false);
   assert.deepEqual(warnings, ["[thin-observe] hook failed; telemetry dropped"]);

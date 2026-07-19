@@ -37,8 +37,7 @@ function recorderFor(config, dependencies) {
 }
 
 
-function safeHandle(mapper, event, context, dependencies) {
-  const config = context?.pluginConfig;
+function safeHandle(mapper, event, context, config, dependencies) {
   if (!config || typeof config !== "object") {
     dependencies.warn("[thin-observe] invalid plugin config; telemetry dropped");
     return;
@@ -62,14 +61,15 @@ export function registerThinObserveHooks(
     warn: (message) => console.warn(message),
   },
 ) {
+  const config = api?.pluginConfig;
   api.on("message_received", (event, context) => {
-    safeHandle(mapMessageReceived, event, context, dependencies);
+    safeHandle(mapMessageReceived, event, context, config, dependencies);
   });
   api.on("agent_end", (event, context) => {
-    safeHandle(mapAgentEnd, event, context, dependencies);
+    safeHandle(mapAgentEnd, event, context, config, dependencies);
   });
   api.on("message_sent", (event, context) => {
-    safeHandle(mapMessageSent, event, context, dependencies);
+    safeHandle(mapMessageSent, event, context, config, dependencies);
   });
 }
 
